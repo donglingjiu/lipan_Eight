@@ -1,0 +1,38 @@
+﻿import { useState } from 'react';
+import BaziPanel from './components/BaziPanel';
+import ZiweiPanel from './components/ZiweiPanel';
+import AboutPanel from './components/AboutPanel';
+import Disclaimer from './components/Disclaimer';
+
+type Tab = 'bazi' | 'ziwei' | 'about';
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'bazi', label: '四柱排盘' },
+  { key: 'ziwei', label: '紫微命盘' },
+  { key: 'about', label: '关于' },
+];
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>('bazi');
+  return (
+    <div className="app">
+      <header className="app-header">
+        <h1>历盘 <span className="sub">传统历法与星曜结构排盘工具</span></h1>
+        <span className="badge">文化研究 · 娱乐参考</span>
+      </header>
+      <nav className="tabs">
+        {TABS.map((t) => (
+          <button key={t.key} className={tab === t.key ? 'tab active' : 'tab'} onClick={() => setTab(t.key)}>
+            {t.label}
+          </button>
+        ))}
+      </nav>
+      <main>
+        {tab === 'bazi' && <BaziPanel />}
+        {tab === 'ziwei' && <ZiweiPanel />}
+        {tab === 'about' && <AboutPanel />}
+      </main>
+      <Disclaimer />
+    </div>
+  );
+}
