@@ -4,14 +4,15 @@ import react from "@vitejs/plugin-react";
 import process from "node:process";
 const host = process.env.TAURI_DEV_HOST;
 
-// https://vite.dev/config/
 export default defineConfig(() => ({
   plugins: [react()],
 
-  // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
-  //
+  // Tauri 场景走根路径；GitHub Pages 公网部署走仓库子路径
+  base: process.env.TAURI_ENV_PLATFORM ? "/" : "/lipan_Eight/",
+
   // 1. prevent Vite from obscuring rust errors
   clearScreen: false,
+
   // 2. tauri expects a fixed port, fail if that port is not available
   server: {
     port: 1420,
