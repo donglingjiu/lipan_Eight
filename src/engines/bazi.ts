@@ -55,7 +55,7 @@ function buildPillar(label: string, ganzhi: string, nayin: string, ssg: string, 
 
 export function calcBazi(year: number, month: number, day: number, hour: number, minute = 0): BaziResult {
   const solar = Solar.fromYmdHms(year, month, day, hour, minute, 0);
-  const lunar = solar.getLunar();
+  const lunar: Lunar = solar.getLunar();
   const ec = lunar.getEightChar();
 
   const pillars: Pillar[] = [
@@ -82,3 +82,4 @@ export function calcBazi(year: number, month: number, day: number, hour: number,
     wuXingCount: count,
   };
 }
+
