@@ -40,7 +40,7 @@ export function zhiWuXing(zhi: string): string {
   return i >= 0 ? ZHI_WX[i] : '';
 }
 
-function buildPillar(label: string, ganzhi: string, nayin: string, ssg: string, ssz: string): Pillar {
+function buildPillar(label: string, ganzhi: string, nayin: string, ssg: string, ssz: string[]): Pillar {
   const gan = ganzhi.charAt(0);
   const zhi = ganzhi.charAt(1);
   return {
@@ -49,7 +49,7 @@ function buildPillar(label: string, ganzhi: string, nayin: string, ssg: string, 
     zhiWuXing: zhiWuXing(zhi),
     nayin,
     shiShenGan: ssg,
-    shiShenZhi: ssz,
+    shiShenZhi: ssz.join('/'),
   };
 }
 
@@ -61,7 +61,7 @@ export function calcBazi(year: number, month: number, day: number, hour: number,
   const pillars: Pillar[] = [
     buildPillar('年柱', ec.getYear(), ec.getYearNaYin(), ec.getYearShiShenGan(), ec.getYearShiShenZhi()),
     buildPillar('月柱', ec.getMonth(), ec.getMonthNaYin(), ec.getMonthShiShenGan(), ec.getMonthShiShenZhi()),
-    buildPillar('日柱', ec.getDay(), ec.getDayNaYin(), '日主', '—'),
+    buildPillar('日柱', ec.getDay(), ec.getDayNaYin(), '日主', ['—']),
     buildPillar('时柱', ec.getTime(), ec.getTimeNaYin(), ec.getTimeShiShenGan(), ec.getTimeShiShenZhi()),
   ];
 
@@ -82,4 +82,6 @@ export function calcBazi(year: number, month: number, day: number, hour: number,
     wuXingCount: count,
   };
 }
+
+
 
