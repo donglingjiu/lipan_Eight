@@ -282,3 +282,42 @@ button:hover { filter: brightness(1.1); }
 .wheel-casting svg { filter: drop-shadow(0 0 46px rgba(212,176,106,.35)); }
 .wheel-caption { margin: 0; color: var(--muted); font-size: 13px; letter-spacing: 4px; }
 .wheel-casting .wheel-caption { color: var(--accent-hi); text-shadow: 0 0 14px rgba(212,176,106,.35); }
+/* ============ 今日运势（UI 3.0 L5） ============ */
+.fortune-sub { color: var(--muted); font-size: 13px; }
+.quote-card { position: relative; background: var(--card); border: 1px solid var(--hairline); border-radius: 12px; padding: 18px 20px 14px; margin: 4px 0 14px; text-align: center; }
+.quote-mark { position: absolute; left: 12px; top: 8px; color: var(--accent); font-size: 14px; opacity: .8; }
+.quote-text { margin: 2px 0 6px; font-family: var(--serif); font-size: 17px; letter-spacing: 2px; color: var(--accent-hi); text-shadow: 0 0 18px rgba(212,176,106,.25); }
+.quote-sub { color: var(--muted); font-size: 11px; letter-spacing: 1px; }
+.energy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.energy-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.energy-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.energy-label { color: var(--muted); font-size: 12px; letter-spacing: 2px; }
+.energy-val { color: var(--accent-hi); font-family: var(--serif); font-size: 16px; font-weight: 700; }
+.energy-bar { height: 6px; background: rgba(255,255,255,.06); border-radius: 999px; overflow: hidden; }
+.energy-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #9c7c3f, var(--accent) 55%, var(--accent-hi)); box-shadow: 0 0 12px rgba(212,176,106,.4); }
+.energy-stars { margin-top: 5px; color: var(--accent); font-size: 11px; letter-spacing: 2px; }
+.yiji-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.yiji-card { border-radius: 10px; padding: 10px 14px; font-size: 13px; line-height: 1.8; }
+.yiji-card.yi { background: rgba(154,208,192,.06); border: 1px solid rgba(154,208,192,.25); }
+.yiji-card.ji { background: rgba(224,122,106,.06); border: 1px solid rgba(224,122,106,.25); }
+.yiji-title { font-size: 12px; letter-spacing: 3px; margin-bottom: 4px; }
+.yiji-card.yi .yiji-title { color: var(--aus); }
+.yiji-card.ji .yiji-title { color: var(--sha); }
+.yiji-body { color: var(--text); }
+.fortune-meta { color: var(--muted); font-size: 12px; letter-spacing: 1px; margin-bottom: 16px; }
+.sign-section h3 { color: var(--accent2); }
+.sign-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 26px 0 10px; }
+.sign-tube { width: 64px; height: 84px; border-radius: 10px 10px 30px 30px; background: linear-gradient(160deg, rgba(212,176,106,.22), rgba(212,176,106,.05)); border: 1px solid var(--hairline); display: flex; align-items: flex-end; justify-content: center; color: var(--accent-hi); font-size: 12px; letter-spacing: 2px; padding-bottom: 10px; box-shadow: 0 0 26px rgba(212,176,106,.12), inset 0 1px 0 rgba(255,255,255,.06); }
+.sign-note { margin: 0; color: var(--muted); font-size: 11px; letter-spacing: 1px; opacity: .8; }
+.sign-card { position: relative; max-width: 520px; margin: 0 auto; background: linear-gradient(160deg, rgba(30,36,48,.85), rgba(18,23,32,.92)); border: 1px solid rgba(212,176,106,.35); border-radius: 14px; padding: 22px 24px 16px; text-align: center; box-shadow: 0 0 40px rgba(212,176,106,.10); }
+.sign-stamp { position: absolute; right: 14px; top: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #d0504a; color: #e0605a; display: flex; align-items: center; justify-content: center; font-size: 11px; letter-spacing: 1px; background: rgba(208,80,74,.08); box-shadow: 0 0 10px rgba(208,80,74,.25); }
+.sign-grade { display: inline-block; color: var(--accent-hi); border: 1px solid var(--hairline); border-radius: 999px; font-size: 12px; letter-spacing: 3px; padding: 2px 12px; background: rgba(212,176,106,.08); }
+.sign-title { margin-top: 10px; font-family: var(--serif); font-size: 24px; font-weight: 900; letter-spacing: 6px; background: linear-gradient(120deg, var(--accent-hi), var(--accent) 60%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sign-verse { margin: 12px 0 10px; font-family: var(--serif); font-size: 15px; line-height: 2; letter-spacing: 2px; color: var(--text); }
+.sign-brief { color: var(--muted); font-size: 13px; line-height: 1.8; }
+.sign-card .sign-note { margin-top: 12px; }
+
+@media (max-width: 900px) {
+  .yiji-grid { grid-template-columns: 1fr; }
+  .energy-grid { grid-template-columns: 1fr 1fr; }
+}
