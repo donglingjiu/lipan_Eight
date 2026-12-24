@@ -1,6 +1,6 @@
 ﻿import { useState } from 'react';
 import { calcZiwei } from '../engines/ziwei';
-import type { ZiweiResult } from '../engines/ziwei';
+import type { ZiweiResult, ZiweiPalaceItem } from '../engines/ziwei';
 
 const SHICHEN: [number, string][] = [
   [0, '早子时 00:00-00:59'], [1, '丑时 01:00-02:59'], [2, '寅时 03:00-04:59'],
@@ -10,12 +10,87 @@ const SHICHEN: [number, string][] = [
   [12, '晚子时 23:00-23:59'],
 ];
 
+// 行业标准田字格方位：地支固定，宫名随命宫而动
+const BRANCH_POS: Record<string, { r: number; c: number }> = {
+  '巳': { r: 1, c: 1 }, '午': { r: 1, c: 2 }, '未': { r: 1, c: 3 }, '申': { r: 1, c: 4 },
+  '辰': { r: 2, c: 1 }, '酉': { r: 2, c: 4 },
+  '卯': { r: 3, c: 1 }, '戌': { r: 3, c: 4 },
+  '寅': { r: 4, c: 1 }, '丑': { r: 4, c: 2 }, '子': { r: 4, c: 3 }, '亥': { r: 4, c: 4 },
+};
+
+// 对宫映射：悬停联动高亮
+const OPPOSITE: Record<string, string> = {
+  '命宫': '迁移', '迁移': '命宫',
+  '兄弟': '仆役', '仆役': '兄弟',
+  '夫妻': '官禄', '官禄': '夫妻',
+  '子女': '田宅', '田宅': '子女',
+  '财帛': '福德', '福德': '财帛',
+  '疾厄': '父母', '父母': '疾厄',
+};
+
+const MUT_CLASS: Record<string, string> = { '禄': 'lu', '权': 'quan', '科': 'ke', '忌': 'ji' };
+const SHA_SET = ['擎羊', '陀罗', '火星', '铃星', '地空', '地劫'];
+
+function MutBadge({ mut }: { mut: string }) {
+  return <span className={'mutbadge mut-' + (MUT_CLASS[mut] || 'lu')}>{mut}</span>;
+}
+
+function PalaceCell({ p, hoverName, onHover }: {
+  p: ZiweiPalaceItem;
+  hoverName: string;
+  onHover: (n: string) => void;
+}) {
+  const branch = p.ganZhi.charAt(1);
+  const pos = BRANCH_POS[branch];
+  if (!pos) return null;
+  const isHover = p.name === hoverName;
+  const opp = OPPOSITE[hoverName];
+  const isMirror = !!opp && p.name === opp;
+  const cls = 'palace-cell' + (isHover ? ' is-hover' : '') + (isMirror ? ' is-mirror' : '');
+
+  const majors = p.majorStars.map((s) => (
+    <div key={'m' + s.name} className="star major">
+      <span className="star-name">{s.name}</span>
+      {s.brightness ? <span className="star-bright">{s.brightness}</span> : null}
+      {s.mutagen ? <MutBadge mut={s.mutagen} /> : null}
+    </div>
+  ));
+  const minors = p.minorStars.map((s) => (
+    <div key={'n' + s.name} className="star minor">
+      <span className="star-name">{s.name}</span>
+      {s.mutagen ? <MutBadge mut={s.mutagen} /> : null}
+    </div>
+  ));
+  const adjs = p.adjectiveStars.map((s) => {
+    const kind = SHA_SET.indexOf(s.name) >= 0 ? ' sha' : ' adj';
+    return <div key={'a' + s.name} className={'star' + kind}><span className="star-name">{s.name}</span></div>;
+  });
+
+  return (
+    <div
+      className={cls}
+      style={{ gridRow: pos.r, gridColumn: pos.c }}
+      onMouseEnter={() => onHover(p.name)}
+      onMouseLeave={() => onHover('')}
+    >
+      <div className="palace-head">
+        <span className="palace-name">{p.name}</span>
+        <span className="palace-gz">{p.ganZhi}</span>
+        {p.isBodyPalace && <span className="ptag tag-body">身宫</span>}
+        {p.isOriginalPalace && <span className="ptag tag-orig">来因</span>}
+      </div>
+      <div className="palace-stars">{majors}{minors}{adjs}</div>
+    </div>
+  );
+}
+
 export default function ZiweiPanel() {
   const [date, setDate] = useState('1990-01-01');
   const [timeIndex, setTimeIndex] = useState(6);
   const [gender, setGender] = useState<'男' | '女'>('男');
   const [result, setResult] = useState<ZiweiResult | null>(null);
   const [error, setError] = useState('');
+  const [hoverName, setHoverName] = useState('');
 
   const handleCalc = () => {
     try {
@@ -27,10 +102,15 @@ export default function ZiweiPanel() {
     }
   };
 
+  const shichenLabel = (idx: number) => {
+    const hit = SHICHEN.find((x) => x[0] === idx);
+    return hit ? hit[1] : '';
+  };
+
   return (
     <section className="panel">
-      <h2>紫微斗数命盘（星曜结构）</h2>
-      <p className="hint">按公历生日与时辰生成十二宫星曜结构，用于传统星曜体系学习（纯本地计算）。</p>
+      <h2>紫微命盘（星曜结构）</h2>
+      <p className="hint">地支方位固定、宫名随命宫而动；悬停任一宫位可联动高亮其对宫。</p>
       <div className="form-row">
         <label>公历日期</label>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
@@ -50,31 +130,19 @@ export default function ZiweiPanel() {
       {error && <div className="error">{error}</div>}
       {result && (
         <>
-          <div className="meta-grid">
-            <div><b>命主</b>　{result.soul}　　<b>身主</b>　{result.body}</div>
-          </div>
-          <div className="palace-grid">
-            {result.palaces.map((p) => (
-              <div className="palace" key={p.name + p.ganZhi}>
-                <div className="palace-head">
-                  <span className="palace-name">{p.name}</span>
-                  <span className="palace-gz">{p.ganZhi}</span>
-                  {p.isBodyPalace && <span className="tag">身宫</span>}
-                  {p.isOriginalPalace && <span className="tag">来因</span>}
-                </div>
-                <div className="palace-stars">
-                  {p.majorStars.map((s) => (
-                    <div key={s.name} className="star major">
-                      {s.name}{s.brightness ? <i>（{s.brightness}）</i> : null}
-                      {s.mutagen && <b className="mutagen">{s.mutagen}</b>}
-                    </div>
-                  ))}
-                  {p.majorStars.length === 0 && <div className="star empty">（无主星）</div>}
-                  {p.minorStars.map((s) => (
-                    <div key={s.name} className="star minor">{s.name}</div>
-                  ))}
-                </div>
+          <div className="ziwei-board">
+            <div className="palace-center">
+              <div className="center-title">命盘中枢</div>
+              <div className="center-line">公历 {date} · {shichenLabel(timeIndex)} · {gender}</div>
+              <div className="center-kvs">
+                <span><b>命主</b>{result.soul}</span>
+                <span><b>身主</b>{result.body}</span>
+                <span><b>五行局</b>{result.fiveElementsClass}</span>
               </div>
+              <div className="center-tip">悬停宫位可查看对宫对照</div>
+            </div>
+            {result.palaces.map((p) => (
+              <PalaceCell key={p.name + p.ganZhi} p={p} hoverName={hoverName} onHover={setHoverName} />
             ))}
           </div>
           <p className="hint">星曜亮度与四化为传统紫微典籍术语，本工具仅做结构化展示，供文化研究。</p>

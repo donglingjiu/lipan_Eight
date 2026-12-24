@@ -44,14 +44,17 @@ export default function BaziPanel() {
             <div><b>当日节气</b>　{result.jieQi}</div>
             <div><b>生肖</b>　{result.shengXiao}　<b>旬空</b>　{result.xunKong}　<b>胎元</b>　{result.taiYuan}</div>
           </div>
-          <div className="pillar-grid">
+          <div className="bazi-pillars">
             {result.pillars.map((p) => (
-              <div className="pillar" key={p.label}>
-                <div className="pillar-label">{p.label}</div>
-                <div className="pillar-ganzhi">{p.ganzhi}</div>
-                <div className="pillar-sub">干：{p.gan}（{p.ganWuXing}）　支：{p.zhi}（{p.zhiWuXing}）</div>
-                <div className="pillar-sub">十神：{p.shiShenGan} / {p.shiShenZhi}</div>
-                <div className="pillar-sub">纳音：{p.nayin}</div>
+              <div className="bazi-col" key={p.label}>
+                <div className="bazi-colname">{p.label}</div>
+                <div className="bazi-gan"><b>{p.gan}</b><i>{p.ganWuXing}</i></div>
+                <div className="bazi-zhi"><b>{p.zhi}</b><i>{p.zhiWuXing}</i></div>
+                <div className="bazi-cang">
+                  {p.cangGan.map((c, i) => <span key={i}>{c}</span>)}
+                </div>
+                <div className="bazi-ss">{p.shiShenGan} / {p.shiShenZhi}</div>
+                <div className="bazi-ny">{p.nayin}</div>
               </div>
             ))}
           </div>

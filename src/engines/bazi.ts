@@ -3,15 +3,16 @@
 import { Solar, Lunar } from 'lunar-typescript';
 
 export interface Pillar {
-  label: string;       // 年柱/月柱/日柱/时柱
-  ganzhi: string;      // 干支
+  label: string;
+  ganzhi: string;
   gan: string;
   zhi: string;
-  ganWuXing: string;   // 天干五行
-  zhiWuXing: string;   // 地支五行
-  nayin: string;       // 纳音
+  ganWuXing: string;
+  zhiWuXing: string;
+  nayin: string;
+  cangGan: string[];   // 地支藏干（成熟排盘标配）
   shiShenGan: string;  // 天干十神（相对日主）
-  shiShenZhi: string;  // 地支十神（主气）
+  shiShenZhi: string;  // 地支藏干十神（join 展示串）
 }
 
 export interface BaziResult {
@@ -40,7 +41,7 @@ export function zhiWuXing(zhi: string): string {
   return i >= 0 ? ZHI_WX[i] : '';
 }
 
-function buildPillar(label: string, ganzhi: string, nayin: string, ssg: string, ssz: string[]): Pillar {
+function buildPillar(label: string, ganzhi: string, nayin: string, ssg: string, ssz: string[], cg: string[]): Pillar {
   const gan = ganzhi.charAt(0);
   const zhi = ganzhi.charAt(1);
   return {
@@ -48,6 +49,7 @@ function buildPillar(label: string, ganzhi: string, nayin: string, ssg: string, 
     ganWuXing: ganWuXing(gan),
     zhiWuXing: zhiWuXing(zhi),
     nayin,
+    cangGan: cg,
     shiShenGan: ssg,
     shiShenZhi: ssz.join('/'),
   };
@@ -55,14 +57,14 @@ function buildPillar(label: string, ganzhi: string, nayin: string, ssg: string, 
 
 export function calcBazi(year: number, month: number, day: number, hour: number, minute = 0): BaziResult {
   const solar = Solar.fromYmdHms(year, month, day, hour, minute, 0);
-  const lunar: Lunar = solar.getLunar();
+  const lunar = solar.getLunar();
   const ec = lunar.getEightChar();
 
   const pillars: Pillar[] = [
-    buildPillar('年柱', ec.getYear(), ec.getYearNaYin(), ec.getYearShiShenGan(), ec.getYearShiShenZhi()),
-    buildPillar('月柱', ec.getMonth(), ec.getMonthNaYin(), ec.getMonthShiShenGan(), ec.getMonthShiShenZhi()),
-    buildPillar('日柱', ec.getDay(), ec.getDayNaYin(), '日主', ['—']),
-    buildPillar('时柱', ec.getTime(), ec.getTimeNaYin(), ec.getTimeShiShenGan(), ec.getTimeShiShenZhi()),
+    buildPillar('年柱', ec.getYear(), ec.getYearNaYin(), ec.getYearShiShenGan(), ec.getYearShiShenZhi(), ec.getYearCangGan()),
+    buildPillar('月柱', ec.getMonth(), ec.getMonthNaYin(), ec.getMonthShiShenGan(), ec.getMonthShiShenZhi(), ec.getMonthCangGan()),
+    buildPillar('日柱', ec.getDay(), ec.getDayNaYin(), '日主', ['—'], ec.getDayCangGan()),
+    buildPillar('时柱', ec.getTime(), ec.getTimeNaYin(), ec.getTimeShiShenGan(), ec.getTimeShiShenZhi(), ec.getTimeCangGan()),
   ];
 
   const count: Record<string, number> = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
@@ -82,6 +84,3 @@ export function calcBazi(year: number, month: number, day: number, hour: number,
     wuXingCount: count,
   };
 }
-
-
-

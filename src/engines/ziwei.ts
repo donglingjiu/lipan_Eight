@@ -3,22 +3,24 @@ import { astro } from 'iztro';
 
 export interface ZiweiStarItem {
   name: string;
-  brightness: string;  // 亮度：庙旺得利平不陷
-  mutagen: string;     // 四化：禄权科忌
+  brightness: string;
+  mutagen: string;
 }
 
 export interface ZiweiPalaceItem {
-  name: string;        // 宫名：命宫/夫妻/财帛...
-  ganZhi: string;      // 宫位干支
+  name: string;
+  ganZhi: string;
   majorStars: ZiweiStarItem[];
   minorStars: ZiweiStarItem[];
+  adjectiveStars: ZiweiStarItem[];
   isBodyPalace: boolean;
-  isOriginalPalace: boolean; // 来因宫
+  isOriginalPalace: boolean;
 }
 
 export interface ZiweiResult {
-  soul: string;        // 命主
-  body: string;        // 身主
+  soul: string;
+  body: string;
+  fiveElementsClass: string; // 五行局（中宫展示）
   palaces: ZiweiPalaceItem[];
 }
 
@@ -36,9 +38,15 @@ export function calcZiwei(solarDate: string, timeIndex: number, gender: '男' | 
     ganZhi: p.heavenlyStem + p.earthlyBranch,
     majorStars: p.majorStars.map(mapStar),
     minorStars: p.minorStars.map(mapStar),
+    adjectiveStars: p.adjectiveStars.map(mapStar),
     isBodyPalace: p.isBodyPalace,
     isOriginalPalace: p.isOriginalPalace,
   }));
 
-  return { soul: astrolabe.soul, body: astrolabe.body, palaces };
+  return {
+    soul: astrolabe.soul,
+    body: astrolabe.body,
+    fiveElementsClass: astrolabe.fiveElementsClass,
+    palaces,
+  };
 }
