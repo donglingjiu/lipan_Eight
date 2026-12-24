@@ -13,7 +13,6 @@ export default defineConfig(() => ({
   base: pagesBase,
 
   // Tauri 场景走根路径；GitHub Pages 公网部署走仓库子路径
-  base: process.env.TAURI_ENV_PLATFORM ? "/" : "/lipan_Eight/",
 
   // 1. prevent Vite from obscuring rust errors
   clearScreen: false,
