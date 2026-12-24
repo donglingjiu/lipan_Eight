@@ -276,3 +276,9 @@ button:hover { filter: brightness(1.1); }
   .bazi-pillars { grid-template-columns: repeat(2, 1fr); }
   .meta-grid { grid-template-columns: 1fr; }
 }
+/* ============ 星盘轮 hero（UI 3.0 L2） ============ */
+.wheel-hero { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 30px 0 8px; }
+.wheel-hero svg { width: min(330px, 74vw); height: auto; filter: drop-shadow(0 0 30px rgba(212,176,106,.16)); }
+.wheel-casting svg { filter: drop-shadow(0 0 46px rgba(212,176,106,.35)); }
+.wheel-caption { margin: 0; color: var(--muted); font-size: 13px; letter-spacing: 4px; }
+.wheel-casting .wheel-caption { color: var(--accent-hi); text-shadow: 0 0 14px rgba(212,176,106,.35); }

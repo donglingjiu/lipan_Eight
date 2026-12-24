@@ -12,6 +12,7 @@
   "dependencies": {
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-opener": "^2",
+    "framer-motion": "^15.0.3",
     "iztro": "^2.7.1",
     "lunar-typescript": "^1.8.8",
     "react": "^19.1.0",

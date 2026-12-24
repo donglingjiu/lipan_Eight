@@ -1,4 +1,6 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import ZodiacWheel from './ZodiacWheel';
 import { calcBazi } from '../engines/bazi';
 import type { BaziResult } from '../engines/bazi';
 
@@ -7,13 +9,19 @@ export default function BaziPanel() {
   const [hour, setHour] = useState(12);
   const [result, setResult] = useState<BaziResult | null>(null);
   const [error, setError] = useState('');
+  const [casting, setCasting] = useState(false);
 
   const handleCalc = () => {
+    if (casting) return;
     try {
       const [y, m, d] = date.split('-').map(Number);
       if (!y || !m || !d) throw new Error('请选择有效日期');
-      setResult(calcBazi(y, m, d, hour));
-      setError('');
+      setCasting(true);
+        window.setTimeout(() => {
+          setResult(calcBazi(y, m, d, hour));
+          setError('');
+          setCasting(false);
+        }, 800);
     } catch (e: unknown) {
       setError('计算异常：' + String(e));
       setResult(null);
@@ -36,6 +44,18 @@ export default function BaziPanel() {
         <button onClick={handleCalc}>生成盘面</button>
       </div>
       {error && <div className="error">{error}</div>}
+              {!result && !casting && (
+          <motion.div key="idle" className="wheel-hero" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: 'easeOut' }}>
+            <ZodiacWheel spinning={false} />
+            <p className="wheel-caption">输入生辰 · 静候起盘</p>
+          </motion.div>
+        )}
+        {casting && (
+          <motion.div key="casting" className="wheel-hero wheel-casting" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+            <ZodiacWheel spinning={true} />
+            <p className="wheel-caption">起盘推演中 · 干支定位…</p>
+          </motion.div>
+        )}
       {result && (
         <>
           <div className="meta-grid">
