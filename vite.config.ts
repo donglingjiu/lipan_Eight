@@ -4,8 +4,13 @@ import react from "@vitejs/plugin-react";
 import process from "node:process";
 const host = process.env.TAURI_DEV_HOST;
 
+// GitHub Pages 子路径部署：CI 注入 PAGES_BASE=/lipan_Eight/；本地与 Tauri 默认 '/'
+const pagesBase = process.env.PAGES_BASE || '/';
+
 export default defineConfig(() => ({
   plugins: [react()],
+
+  base: pagesBase,
 
   // Tauri 场景走根路径；GitHub Pages 公网部署走仓库子路径
   base: process.env.TAURI_ENV_PLATFORM ? "/" : "/lipan_Eight/",

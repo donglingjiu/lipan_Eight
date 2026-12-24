@@ -135,7 +135,7 @@ export function getDailyFortune(dateKey: string): DailyFortune {
   return {
     dateKey,
     solarText,
-    lunarShort: lunar.getYearInGanZhi() + '年 ' + (lunar.isLeap() ? '闰' : '') + lunar.getMonthInChinese() + '月' + lunar.getDayInChinese(),
+    lunarShort: lunar.getYearInGanZhi() + '年 ' + (lunar.getMonth() < 0 ? '闰' : '') + lunar.getMonthInChinese() + '月' + lunar.getDayInChinese(),
     jieQi: lunar.getJieQi() || '当日无节气',
     items: [
       { label: '综合', value: overall, stars: starOf(overall) },
