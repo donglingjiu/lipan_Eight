@@ -56,7 +56,7 @@ function PalaceCell({ p, hoverName, onHover }: {
     </div>
   ));
   const minors = p.minorStars.map((s) => (
-    <div key={'n' + s.name} className="star minor">
+    <div key={'n' + s.name} className={'star ' + (SHA_SET.indexOf(s.name) >= 0 ? 'sha' : 'minor')}>
       <span className="star-name">{s.name}</span>
       {s.mutagen ? <MutBadge mut={s.mutagen} /> : null}
     </div>
@@ -151,3 +151,4 @@ export default function ZiweiPanel() {
     </section>
   );
 }
+
