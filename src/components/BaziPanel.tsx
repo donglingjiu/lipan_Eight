@@ -5,6 +5,8 @@ import ZodiacWheel from './ZodiacWheel';
 import { calcBaziByCal } from '../engines/bazi';
 import type { BaziResult } from '../engines/bazi';
 import ProfileInput from './ProfileInput';
+import ReportCard from './ReportCard';
+import { buildBaziPlain } from '../engines/plain';
 import { listProfiles, saveProfile, deleteProfile, type Profile } from '../services/profiles';
 
 export default function BaziPanel() {
@@ -101,6 +103,7 @@ export default function BaziPanel() {
               <span key={k} className="wx-item">{k} × {v}</span>
             ))}
           </div>
+          <ReportCard title="你的八字白话速览" sections={buildBaziPlain(result)} />
           <p className="hint">以上为传统历法与典籍中对应干支结构的记载整理，仅供文化研究。</p>
         </>
       )}

@@ -393,3 +393,13 @@ button:hover { filter: brightness(1.1); }
 .ai-concern-row select { flex: 0 0 120px; background: rgba(255,255,255,.04); border: 1px solid var(--c-border); border-radius: var(--radius-s); color: var(--c-text); padding: 9px 12px; outline: none; }
 .ai-concern-row textarea { flex: 1; background: rgba(255,255,255,.04); border: 1px solid var(--c-border); border-radius: var(--radius-s); color: var(--c-text); padding: 10px 12px; font-family: inherit; font-size: 14px; resize: vertical; min-height: 52px; outline: none; }
 .ai-concern-row textarea:focus, .ai-concern-row select:focus { border-color: var(--c-accent); }
+/* ===== P4-3 白话报告卡 ===== */
+.report-card { background: var(--c-panel); border: 1px solid var(--c-border); border-radius: var(--radius-l); box-shadow: var(--shadow-card); padding: var(--sp-3); margin-top: var(--sp-3); }
+.report-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding-bottom: var(--sp-2); border-bottom: 1px dashed var(--c-border); }
+.report-title { color: var(--c-accent); font-size: 16px; font-weight: 700; letter-spacing: .06em; }
+.report-actions { display: flex; gap: 8px; }
+.report-actions .btn { padding: 6px 14px; font-size: 13px; }
+.report-body { padding: var(--sp-2) 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.report-block-title { color: var(--c-text); font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.report-line { color: var(--c-muted); font-size: 14px; line-height: 1.75; margin: 0; }
+.report-foot { color: var(--c-muted); font-size: 12px; opacity: .75; padding-top: var(--sp-2); border-top: 1px dashed var(--c-border); }

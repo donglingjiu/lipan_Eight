@@ -3,6 +3,8 @@ import { setZiweiCache } from '../services/appCache';
 import { calcZiweiByCal } from '../engines/ziwei';
 import type { ZiweiResult, ZiweiPalaceItem } from '../engines/ziwei';
 import ProfileInput from './ProfileInput';
+import ReportCard from './ReportCard';
+import { buildZiweiPlain } from '../engines/plain';
 import { listProfiles, saveProfile, deleteProfile, type Profile } from '../services/profiles';
 
 const SHICHEN: [number, string][] = [
@@ -132,6 +134,7 @@ export default function ZiweiPanel() {
               <PalaceCell key={p.name + p.ganZhi} p={p} hoverName={hoverName} onHover={setHoverName} />
             ))}
           </div>
+          <ReportCard title="你的紫微白话速览" sections={buildZiweiPlain(result)} />
           <p className="hint">星曜亮度与四化为传统紫微典籍术语，本工具仅做结构化展示，供文化研究。</p>
         </>
       )}

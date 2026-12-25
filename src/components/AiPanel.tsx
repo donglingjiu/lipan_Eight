@@ -112,7 +112,7 @@ export default function AiPanel() {
           {err ? <div className="ai-error">✗ {err}</div> : (
             <div className="ai-output">{output}{streaming && <span className="ai-cursor" />}</div>
           )}
-          {output && !streaming && <div className="ai-safety">{SAFETY_TAIL}</div>}
+          {output && !streaming && !output.includes(SAFETY_TAIL) && <div className="ai-safety">{SAFETY_TAIL}</div>}
         </div>
       )}
     </div>
