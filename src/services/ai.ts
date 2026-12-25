@@ -1,0 +1,134 @@
+// 服务层：AI 流式调用 + Grounding 提示词（典籍结构解读）
+// 合规设计：系统提示强制"只用数据中的信息、禁断语、禁现实建议"，输出固定合规尾注
+import type { Provider } from './providers';
+import type { BaziResult } from '../engines/bazi';
+
+export interface ChatMessage { role: 'system' | 'user' | 'assistant'; content: string }
+
+export const SAFETY_TAIL = '※ 以上为文化研究与娱乐参考，不构成任何现实决策依据。';
+
+const BASE_RULES = [
+  '你是"历盘"应用的典籍结构解读助手。定位：传统历法与命理典籍结构的文化研究与娱乐参考解读。',
+  '硬性要求：',
+  '1. 只使用"用户数据"中出现的信息进行解读，绝不虚构数据里不存在的干支、星曜、宫位。',
+  '2. 语言克制文雅、有典籍感；不使用吉凶祸福等断语；不说"必、定、将"等预判词。',
+  '3. 禁止医疗、投资、法律、婚姻等任何现实决策建议；不制造焦虑；不给"化解"收费类暗示。',
+  '4. 简体中文输出，短段落与小标题，总长不超过 500 字。',
+  '5. 结尾必须原样输出一行：' + SAFETY_TAIL,
+].join('\n');
+
+// —— 四柱解读：注入 calcBazi 结构（grounding）——
+export function buildBaziPrompt(r: BaziResult): ChatMessage[] {
+  const facts = {
+    四柱: r.pillars.map((p) => ({
+      柱: p.label,
+      干支: p.ganzhi,
+      纳音: p.nayin,
+      天干十神: p.shiShenGan,
+      地支藏干: p.cangGan.join(''),
+      藏干十神: p.shiShenZhi,
+    })),
+    五行计数: r.wuXingCount,
+    节气: r.jieQi,
+    生肖: r.shengXiao,
+    胎元: r.taiYuan,
+    空亡: r.xunKong,
+  };
+  return [
+    { role: 'system', content: BASE_RULES },
+    {
+      role: 'user',
+      content:
+        '用户数据（四柱排盘结构，纯本地计算）：\n' + JSON.stringify(facts, null, 1) +
+        '\n\n请输出解读，包含：一、日主与月令季候（日干在月支季节的旺衰雏形）；二、五行分布与流通观感；三、十神结构素描（以日主为中心的天干十神关系）；四、纳音与藏干里的一两个文化趣点。只描述结构与典籍视角，不做预测。',
+    },
+  ];
+}
+
+// —— 紫微解读：面板传入已渲染的宫位摘要（grounding）——
+export function buildZiweiPrompt(summary: string): ChatMessage[] {
+  return [
+    { role: 'system', content: BASE_RULES },
+    {
+      role: 'user',
+      content: '用户数据（紫微命盘结构摘要，纯本地计算）：\n' + summary.slice(0, 3000) +
+        '\n\n请输出解读，包含：一、命宫主星气质素描；二、三方四正的星曜搭配观感；三、四化飞星的一条文化注脚；四、一两个宫位趣点。只描述结构与典籍视角，不做预测。',
+    },
+  ];
+}
+
+// —— 解梦：传统意象典籍 + 现代心理象征，双视角并列——
+export function buildDreamPrompt(dream: string): ChatMessage[] {
+  return [
+    {
+      role: 'system',
+      content: BASE_RULES + '\n本条为"解梦"场景：视角限定为传统解梦典籍的意象传统与现代心理学的象征视角（如荣格原型），两条线索并列呈现，不做吉凶断言。',
+    },
+    {
+      role: 'user',
+      content: '梦境描述：\n' + dream.slice(0, 1200) +
+        '\n\n请输出：一、梦中意象枚举（物件/人物/场景各列2-3个）；二、传统解梦典籍对这些意象的常见记载（标注"传统记载"）；三、现代心理学象征视角（标注"心理视角"）；四、一句收束的开放性提问（帮助做梦者自我觉察）。',
+    },
+  ];
+}
+
+// —— 流式对话（OpenAI 兼容 /chat/completions + SSE，跨 chunk 行缓冲）——
+export interface StreamOptions {
+  provider: Provider;
+  apiKey: string;
+  model: string;
+  baseUrl?: string;
+  messages: ChatMessage[];
+  onDelta: (chunk: string) => void;
+  signal?: AbortSignal;
+}
+export async function streamChat(opts: StreamOptions): Promise<string> {
+  const base = (opts.baseUrl || opts.provider.baseUrl).replace(/\/$/, '');
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (opts.provider.needsKey && opts.apiKey) headers['Authorization'] = 'Bearer ' + opts.apiKey;
+
+  const res = await fetch(base + '/chat/completions', {
+    method: 'POST',
+    headers,
+    signal: opts.signal,
+    body: JSON.stringify({
+      model: opts.model,
+      messages: opts.messages,
+      stream: true,
+      temperature: 0.8,
+    }),
+  });
+  if (!res.ok || !res.body) {
+    const t = await res.text().catch(() => '');
+    throw new Error('HTTP ' + res.status + (t ? '：' + t.slice(0, 200) : ''));
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = '';
+  let full = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    const lines = buf.split('\n');
+    buf = lines.pop() || '';
+    for (const line of lines) {
+      const s = line.trim();
+      if (!s.startsWith('data:')) continue;
+      const payload = s.slice(5).trim();
+      if (payload === '[DONE]') continue;
+      try {
+        const json = JSON.parse(payload);
+        const delta: string = json?.choices?.[0]?.delta?.content ?? '';
+        if (delta) {
+          full += delta;
+          opts.onDelta(delta);
+        }
+      } catch {
+        // 跨 chunk 的不完整 JSON 行，留待下一轮缓冲
+      }
+    }
+  }
+  return full;
+}
