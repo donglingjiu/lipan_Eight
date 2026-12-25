@@ -1,4 +1,4 @@
-﻿// 引擎层：四柱排盘（纯本地计算，不联网，不出数据）
+// 引擎层：四柱排盘（纯本地计算，不联网，不出数据）
 // 输出定位：传统历法干支结构 + 典籍标注，不做任何预测结论
 import { Solar } from 'lunar-typescript';
 
@@ -99,4 +99,15 @@ export function calcBazi(year: number, month: number, day: number, hour: number,
     pillars,
     wuXingCount: count,
   };
+}
+
+// 公农历双轨入口：lunar 输入先转 Solar 再复用 calcBazi（闰月用 Lunar.fromYmd(y, -m, d) 形式）
+import { Lunar } from 'lunar-typescript';
+export function calcBaziByCal(year: number, month: number, day: number, hour: number, cal: 'solar' | 'lunar'): BaziResult {
+  let s = Solar.fromYmdHms(year, month, day, hour, 0, 0);
+  if (cal === 'lunar') {
+    const lv = Lunar.fromYmd(year, month, day);
+    s = Solar.fromYmdHms(lv.getSolar().getYear(), lv.getSolar().getMonth(), lv.getSolar().getDay(), hour, 0, 0);
+  }
+  return calcBazi(s.getYear(), s.getMonth(), s.getDay(), hour);
 }

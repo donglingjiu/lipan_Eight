@@ -382,3 +382,8 @@ button:hover { filter: brightness(1.1); }
 .field > label { color: var(--c-muted); font-size: 12px; letter-spacing: .04em; }
 .field input, .field select, .field textarea { background: rgba(255,255,255,.04); border: 1px solid var(--c-border); border-radius: var(--radius-s); color: var(--c-text); padding: 10px 12px; font-size: var(--fs-body); outline: none; transition: border-color .18s ease; font-family: inherit; }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--c-accent); }
+/* ===== P4-2 档案条 + ProfileInput ===== */
+.profile-bar { display: flex; gap: var(--sp-2); align-items: center; margin-bottom: var(--sp-2); }
+.profile-bar select { flex: 1; background: rgba(255,255,255,.04); border: 1px solid var(--c-border); border-radius: var(--radius-s); color: var(--c-text); padding: 9px 12px; outline: none; }
+.profile-input { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); margin-bottom: var(--sp-2); }
+@media (max-width: 640px) { .profile-input { grid-template-columns: 1fr; } }
