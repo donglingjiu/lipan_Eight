@@ -69,14 +69,20 @@ export default function FortunePanel() {
           <motion.div className="sign-stage" animate={shaking ? { rotate: [0, -4, 4, -3, 3, 0] } : { rotate: 0 }} transition={shaking ? { duration: 0.6 } : {}}>
             <div className="sign-tube">
           <div className="sign-sticks" aria-hidden="true">
-            <span className="sign-stick" style={{ transform: 'rotate(-9deg)', height: 66 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(-5deg)', height: 76 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(-2deg)', height: 84 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(1deg)', height: 72 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(4deg)', height: 80 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(7deg)', height: 68 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(10deg)', height: 75 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(13deg)', height: 70 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(-7deg)', height: 34 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(-5deg)', height: 46 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(-4deg)', height: 28 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(-3deg)', height: 52 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(-2deg)', height: 38 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(-1deg)', height: 30 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(0deg)', height: 44 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(1deg)', height: 33 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(2deg)', height: 50 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(3deg)', height: 29 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(4deg)', height: 42 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(5deg)', height: 36 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(6deg)', height: 47 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(7deg)', height: 31 }} />
           </div>
           <div className="sign-tube-body" />
         </div>
