@@ -16,10 +16,11 @@ const BASE_RULES = [
   '3. 禁止医疗、投资、法律、婚姻等任何现实决策建议；不制造焦虑；不给"化解"收费类暗示。',
   '4. 简体中文输出，短段落与小标题，总长不超过 500 字。',
   '5. 结尾必须原样输出一行：' + SAFETY_TAIL,
+  '6. 若用户提供了占事背景，解读应围绕该事项的典籍视角展开，但同样只描述结构、不做预判。',
 ].join('\n');
 
 // —— 四柱解读：注入 calcBazi 结构（grounding）——
-export function buildBaziPrompt(r: BaziResult): ChatMessage[] {
+export function buildBaziPrompt(r: BaziResult, concern?: { category: string; note: string }): ChatMessage[] {
   const facts = {
     四柱: r.pillars.map((p) => ({
       柱: p.label,
@@ -40,19 +41,19 @@ export function buildBaziPrompt(r: BaziResult): ChatMessage[] {
     {
       role: 'user',
       content:
-        '用户数据（四柱排盘结构，纯本地计算）：\n' + JSON.stringify(facts, null, 1) +
+        '用户数据（四柱排盘结构，纯本地计算）：\n' + JSON.stringify(facts, null, 1) + (concern ? '\n\n占事背景：所问「' + concern.category + '」' + (concern.note ? '。补充说明：' + concern.note : '') : '') +
         '\n\n请输出解读，包含：一、日主与月令季候（日干在月支季节的旺衰雏形）；二、五行分布与流通观感；三、十神结构素描（以日主为中心的天干十神关系）；四、纳音与藏干里的一两个文化趣点。只描述结构与典籍视角，不做预测。',
     },
   ];
 }
 
 // —— 紫微解读：面板传入已渲染的宫位摘要（grounding）——
-export function buildZiweiPrompt(summary: string): ChatMessage[] {
+export function buildZiweiPrompt(summary: string, concern?: { category: string; note: string }): ChatMessage[] {
   return [
     { role: 'system', content: BASE_RULES },
     {
       role: 'user',
-      content: '用户数据（紫微命盘结构摘要，纯本地计算）：\n' + summary.slice(0, 3000) +
+      content: '用户数据（紫微命盘结构摘要，纯本地计算）：\n' + summary.slice(0, 3000) + (concern ? '\n\n占事背景：所问「' + concern.category + '」' + (concern.note ? '。补充说明：' + concern.note : '') : '') +
         '\n\n请输出解读，包含：一、命宫主星气质素描；二、三方四正的星曜搭配观感；三、四化飞星的一条文化注脚；四、一两个宫位趣点。只描述结构与典籍视角，不做预测。',
     },
   ];
