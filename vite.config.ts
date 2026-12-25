@@ -15,6 +15,19 @@ export default defineConfig(() => ({
   // Tauri 场景走根路径；GitHub Pages 公网部署走仓库子路径
 
   // 1. prevent Vite from obscuring rust errors
+    build: {
+    rolldownOptions: {
+      output: {
+        advancedChunks: {
+          groups: [
+            { name: 'lunar', test: /[\\/]node_modules[\\/]lunar-typescript[\\/]/ },
+            { name: 'motion', test: /[\\/]node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/ },
+            { name: 'iztro', test: /[\\/]node_modules[\\/]iztro[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   clearScreen: false,
 
   // 2. tauri expects a fixed port, fail if that port is not available
