@@ -5,10 +5,10 @@ import { streamChat, buildBaziPrompt, buildZiweiPrompt, buildDreamPrompt, SAFETY
 import { getBaziCache, getZiweiCache } from '../services/appCache';
 import KeyWizard from './KeyWizard';
 import type { BaziResult } from '../engines/bazi';
-import type { Astrolabe } from 'iztro';
+import type { ZiweiAstro } from '../services/appCache';
 
 // 紫微结构摘要（grounding 素材）：命主/身主/五行局 + 十二宫主星（含四化标记）
-function buildZiweiSummary(lb: Astrolabe): string {
+function buildZiweiSummary(lb: ZiweiAstro): string {
   const lines: string[] = ['命主 ' + lb.soul + '，身主 ' + lb.body + '，五行局 ' + lb.fiveElementsClass + '。'];
   for (const p of lb.palaces) {
     const majors = p.majorStars.map((s) => s.name + (s.mutagen ? '〔' + s.mutagen + '〕' : '')).join('、');
@@ -22,7 +22,7 @@ export default function AiPanel() {
   const [activeId, setActiveId] = useState<string | null>(() => getActiveProviderId());
   const [showWizard, setShowWizard] = useState(false);
   const [bazi, setBazi] = useState<BaziResult | null>(() => getBaziCache());
-  const [ziwei, setZiwei] = useState<Astrolabe | null>(() => getZiweiCache());
+  const [ziwei, setZiwei] = useState<ZiweiAstro | null>(() => getZiweiCache());
   const [dream, setDream] = useState('');
   const [output, setOutput] = useState('');
   const [streaming, setStreaming] = useState(false);
