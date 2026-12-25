@@ -363,3 +363,11 @@ button:hover { filter: brightness(1.1); }
 .ai-safety { color: #8a8065; font-size: 11px; margin-top: 12px; text-align: center; letter-spacing: 1px; }
 .ai-error { color: #d47a6a; font-size: 12.5px; text-align: center; margin-top: 8px; line-height: 1.7; word-break: break-all; }
 .kw-cors { display: block; margin-top: 6px; color: #d4a24a; font-size: 11.5px; line-height: 1.7; }
+/* ===== 签筒 3D（P3-c） ===== */
+.sign-tube { position: relative; width: 130px; height: 170px; margin: 0 auto; filter: drop-shadow(0 14px 18px rgba(0,0,0,.45)); }
+.sign-sticks { position: absolute; top: 6px; left: 0; right: 0; height: 92px; display: flex; justify-content: center; align-items: flex-end; }
+.sign-stick { width: 7px; height: 78px; margin: 0 -1px; background: linear-gradient(180deg, #e8c98a, #c9a05a); border-radius: 4px 4px 2px 2px; transform-origin: 50% 100%; box-shadow: 0 0 2px rgba(0,0,0,.4); position: relative; }
+.sign-stick::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 12px; background: linear-gradient(180deg, #c0392b, #a93226); border-radius: 4px 4px 0 0; }
+.sign-tube-body { position: absolute; bottom: 0; left: 10px; right: 10px; height: 95px; background: linear-gradient(90deg, #8a5a2b, #c9955c 25%, #a9712f 55%, #d4a45f 75%, #7a4f26); border-radius: 10px 10px 14px 14px; box-shadow: inset 0 10px 14px rgba(0,0,0,.35), inset 0 -8px 12px rgba(0,0,0,.4); }
+.sign-tube-body::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 26px, rgba(60,35,12,.45) 26px 30px); border-radius: inherit; }
+.sign-tube-body::after { content: ''; position: absolute; top: -9px; left: 6px; right: 6px; height: 18px; background: radial-gradient(ellipse at center, #4a2f14 60%, #6b4420 100%); border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,.5); }

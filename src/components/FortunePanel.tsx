@@ -67,7 +67,19 @@ export default function FortunePanel() {
         <h3>每日一签</h3>
         {!revealed ? (
           <motion.div className="sign-stage" animate={shaking ? { rotate: [0, -4, 4, -3, 3, 0] } : { rotate: 0 }} transition={shaking ? { duration: 0.6 } : {}}>
-            <div className="sign-tube">竹签筒</div>
+            <div className="sign-tube">
+          <div className="sign-sticks" aria-hidden="true">
+            <span className="sign-stick" style={{ transform: 'rotate(-9deg)', height: 66 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(-5deg)', height: 76 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(-2deg)', height: 84 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(1deg)', height: 72 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(4deg)', height: 80 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(7deg)', height: 68 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(10deg)', height: 75 }} />
+            <span className="sign-stick" style={{ transform: 'rotate(13deg)', height: 70 }} />
+          </div>
+          <div className="sign-tube-body" />
+        </div>
             <button onClick={draw} disabled={shaking}>{shaking ? '摇签静心…' : '抽取今日灵签'}</button>
             <p className="sign-note">同日同签 · 明日再来</p>
           </motion.div>
