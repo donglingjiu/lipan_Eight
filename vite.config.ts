@@ -16,6 +16,7 @@ export default defineConfig(() => ({
 
   // 1. prevent Vite from obscuring rust errors
     build: {
+    chunkSizeWarningLimit: 700,
     rolldownOptions: {
       output: {
         advancedChunks: {
