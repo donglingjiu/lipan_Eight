@@ -1,55 +1,121 @@
-// 服务层：BYOK Key 存储
-// 隐私底线：Key 只存本机（WebView localStorage，桌面端持久化于用户数据目录）；
-// P3 升级路径：Tauri Store 插件 + 系统级加密（DPAPI/Keychain）——本文件接口已隔离，切换无感
+// 服务层：BYOK Key 存储——双轨持久化
+// 桌面(Tauri)：plugin-store 落盘 app data dir（com.ghfan.lipan）JSON 文件，绝对持久
+// 公网/浏览器：localStorage
+// 模式：启动 initByok() 水合内存 → 同步 API 读内存（签名与旧版完全一致）→ 写操作写穿双落
+import type { Store } from '@tauri-apps/plugin-store';
+import { isTauri } from './http';
+
 const STORE_KEY = 'lipan.byok.v1';
+const ACTIVE_KEY = 'lipan.byok.active';
+const STORE_FILE = 'lipan-byok.json';
 
 export interface ProviderConfig {
   key: string;
   model: string;
-  baseUrl?: string; // 覆盖默认地址（自建中转 / Ollama 远程机）
+  baseUrl?: string;
 }
 export type ByokState = Record<string, ProviderConfig>;
 
-export function loadByok(): ByokState {
+let mem: ByokState = {};
+let activeMem: string | null = null;
+let hydrated = false;
+let storeHandle: Store | null = null;
+
+async function getStore(): Promise<Store> {
+  if (!storeHandle) {
+    const { load } = await import('@tauri-apps/plugin-store');
+    storeHandle = await load(STORE_FILE, { autoSave: false });
+  }
+  return storeHandle;
+}
+
+function readLocal(): ByokState {
   try {
     const raw = window.localStorage.getItem(STORE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as ByokState;
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    return raw ? (JSON.parse(raw) || {}) : {};
   } catch {
     return {};
   }
 }
 
+function persist(): void {
+  try { window.localStorage.setItem(STORE_KEY, JSON.stringify(mem)); } catch {}
+  if (isTauri) {
+    void (async () => {
+      try {
+        const s = await getStore();
+        await s.set(STORE_KEY, mem);
+        await s.save();
+      } catch {}
+    })();
+  }
+}
+
+function persistActive(): void {
+  try {
+    if (activeMem) window.localStorage.setItem(ACTIVE_KEY, activeMem);
+    else window.localStorage.removeItem(ACTIVE_KEY);
+  } catch {}
+  if (isTauri) {
+    void (async () => {
+      try {
+        const s = await getStore();
+        await s.set(ACTIVE_KEY, activeMem);
+        await s.save();
+      } catch {}
+    })();
+  }
+}
+
+export async function initByok(): Promise<void> {
+  if (hydrated) return;
+  try {
+    if (isTauri) {
+      const s = await getStore();
+      const obj = await s.get<ByokState>(STORE_KEY);
+      if (obj && typeof obj === 'object') {
+        mem = obj;
+        activeMem = (await s.get<string>(ACTIVE_KEY)) ?? null;
+      } else {
+        // 首次升级：把 webview localStorage 里的旧配置迁移进 Store 文件
+        mem = readLocal();
+        activeMem = window.localStorage.getItem(ACTIVE_KEY);
+      }
+    } else {
+      mem = readLocal();
+      activeMem = window.localStorage.getItem(ACTIVE_KEY);
+    }
+  } catch {
+    mem = {};
+    activeMem = null;
+  }
+  hydrated = true;
+  persist();
+  persistActive();
+}
+
+export function loadByok(): ByokState { return mem; }
+
 export function saveProvider(id: string, cfg: ProviderConfig): void {
-  const state = loadByok();
-  state[id] = cfg;
-  window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  mem = { ...mem, [id]: cfg };
+  persist();
 }
 
 export function removeProvider(id: string): void {
-  const state = loadByok();
-  delete state[id];
-  window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  const { [id]: _removed, ...rest } = mem;
+  mem = rest;
+  persist();
 }
 
 export function getProviderConfig(id: string): ProviderConfig | undefined {
-  return loadByok()[id];
+  return mem[id];
 }
 
 export function hasProvider(id: string): boolean {
-  const c = loadByok()[id];
+  const c = mem[id];
   return !!(c && c.key);
 }
-const ACTIVE_KEY = 'lipan.byok.active';
 
-// 当前激活的服务商（单激活位；byok 主存储仍支持多套配置共存）
-export function getActiveProviderId(): string | null {
-  return window.localStorage.getItem(ACTIVE_KEY);
-}
-export function setActiveProviderId(id: string): void {
-  window.localStorage.setItem(ACTIVE_KEY, id);
-}
-export function clearActiveProviderId(): void {
-  window.localStorage.removeItem(ACTIVE_KEY);
-}
+export function getActiveProviderId(): string | null { return activeMem; }
+export function setActiveProviderId(id: string): void { activeMem = id; persistActive(); }
+export function clearActiveProviderId(): void { activeMem = null; persistActive(); }
