@@ -1,0 +1,72 @@
+import { useState, useEffect } from 'react';
+import { PROVIDERS, getProvider, testProvider, type ProbeResult } from '../services/providers';
+import { saveProvider, setActiveProviderId } from '../services/byok';
+
+// Key 引导流程：选服务商 → 填 Key/模型 → 探活 → 保存
+// 合规明示：本项目不内置任何 Key，配置只保存在用户本机
+export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; onCancel?: () => void }) {
+  const [pid, setPid] = useState<string>(PROVIDERS[0].id);
+  const [key, setKey] = useState('');
+  const [model, setModel] = useState<string>(PROVIDERS[0].defaultModel);
+  const [probing, setProbing] = useState(false);
+  const [probe, setProbe] = useState<ProbeResult | null>(null);
+
+  const provider = getProvider(pid)!;
+
+  useEffect(() => {
+    setKey('');
+    setModel(getProvider(pid)!.defaultModel);
+    setProbe(null);
+  }, [pid]);
+
+  const doProbe = async () => {
+    setProbing(true);
+    setProbe(null);
+    const r = await testProvider(provider, key, model);
+    setProbe(r);
+    setProbing(false);
+  };
+
+  const canSave = provider.needsKey ? key.trim().length > 0 : true;
+
+  const save = () => {
+    if (!canSave) return;
+    saveProvider(pid, { key: key.trim(), model: model.trim() || provider.defaultModel });
+    setActiveProviderId(pid);
+    onDone();
+  };
+
+  return (
+    <div className="kw-wrap">
+      <div className="kw-title">配置 AI 服务商</div>
+      <div className="kw-sub">本项目不内置任何 Key——配置只保存在你的设备上，请求也直接从你的设备发出。</div>
+      <div className="kw-grid">
+        {PROVIDERS.map((p) => (
+          <div key={p.id} className={'kw-card' + (p.id === pid ? ' sel' : '')} onClick={() => setPid(p.id)}>
+            <div className="kw-name">{p.name}</div>
+            <div className="kw-hint">{p.needsKey ? '需 Key' : '本机免 Key'}</div>
+          </div>
+        ))}
+      </div>
+      <div className="kw-hintline">{provider.keyHint}</div>
+      <div className="kw-field">
+        <div className="kw-label">API Key</div>
+        {provider.needsKey ? (
+          <input className="kw-input" type="password" value={key} placeholder="粘贴你的 Key（仅存本机）" onChange={(e) => setKey(e.target.value)} />
+        ) : (
+          <div className="kw-nok">本机运行，无需 Key</div>
+        )}
+      </div>
+      <div className="kw-field">
+        <div className="kw-label">模型名（可自由填写）</div>
+        <input className="kw-input" value={model} onChange={(e) => setModel(e.target.value)} />
+      </div>
+      <div className="ai-status-actions">
+        <button className="ai-btn ghost" onClick={doProbe} disabled={probing}>{probing ? '探活中…' : '连通探活'}</button>
+        <button className="ai-btn" onClick={save} disabled={!canSave}>保存并启用</button>
+        {onCancel && <button className="ai-btn ghost" onClick={onCancel}>取消</button>}
+      </div>
+      {probe && <div className={'kw-probe ' + (probe.ok ? 'ok' : 'err')}>{probe.ok ? '✓ ' : '✗ '}{probe.message}</div>}
+    </div>
+  );
+}

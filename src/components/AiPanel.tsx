@@ -1,0 +1,134 @@
+import { useState, useRef } from 'react';
+import { getProvider } from '../services/providers';
+import { getProviderConfig, removeProvider, getActiveProviderId, clearActiveProviderId } from '../services/byok';
+import { streamChat, buildBaziPrompt, buildZiweiPrompt, buildDreamPrompt, SAFETY_TAIL, type ChatMessage } from '../services/ai';
+import { getBaziCache, getZiweiCache } from '../services/appCache';
+import KeyWizard from './KeyWizard';
+import type { BaziResult } from '../engines/bazi';
+import type { Astrolabe } from 'iztro';
+
+// 紫微结构摘要（grounding 素材）：命主/身主/五行局 + 十二宫主星（含四化标记）
+function buildZiweiSummary(lb: Astrolabe): string {
+  const lines: string[] = ['命主 ' + lb.soul + '，身主 ' + lb.body + '，五行局 ' + lb.fiveElementsClass + '。'];
+  for (const p of lb.palaces) {
+    const majors = p.majorStars.map((s) => s.name + (s.mutagen ? '〔' + s.mutagen + '〕' : '')).join('、');
+    const minors = p.minorStars.map((s) => s.name).join('、');
+    lines.push(p.name + (p.isBodyPalace ? '〔身宫〕' : '') + '·' + p.heavenlyStem + p.earthlyBranch + '：' + (majors || '无主星') + (minors ? '；辅星 ' + minors : ''));
+  }
+  return lines.join('\n');
+}
+
+export default function AiPanel() {
+  const [activeId, setActiveId] = useState<string | null>(() => getActiveProviderId());
+  const [showWizard, setShowWizard] = useState(false);
+  const [bazi, setBazi] = useState<BaziResult | null>(() => getBaziCache());
+  const [ziwei, setZiwei] = useState<Astrolabe | null>(() => getZiweiCache());
+  const [dream, setDream] = useState('');
+  const [output, setOutput] = useState('');
+  const [streaming, setStreaming] = useState(false);
+  const [err, setErr] = useState('');
+  const abortRef = useRef<AbortController | null>(null);
+
+  const provider = activeId ? getProvider(activeId) : undefined;
+  const cfg = activeId ? getProviderConfig(activeId) : undefined;
+  const configured = !!(provider && cfg && (provider.needsKey ? cfg.key : true));
+
+  const refresh = () => {
+    setActiveId(getActiveProviderId());
+    setBazi(getBaziCache());
+    setZiwei(getZiweiCache());
+    setShowWizard(false);
+  };
+
+  const run = async (messages: ChatMessage[]) => {
+    if (!provider || !cfg) return;
+    setErr('');
+    setOutput('');
+    setStreaming(true);
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    try {
+      await streamChat({
+        provider,
+        apiKey: cfg.key,
+        model: cfg.model,
+        baseUrl: cfg.baseUrl,
+        messages,
+        onDelta: (d) => setOutput((o) => o + d),
+        signal: ctrl.signal,
+      });
+    } catch (e) {
+      const er = e as Error;
+      if (er.name === 'AbortError') setOutput((o) => o + '\n\n〔已停止〕');
+      else setErr(er.message);
+    } finally {
+      setStreaming(false);
+      abortRef.current = null;
+    }
+  };
+
+  const stop = () => abortRef.current?.abort();
+
+  return (
+    <div className="ai-panel">
+      {showWizard ? (
+        <KeyWizard onDone={refresh} onCancel={() => setShowWizard(false)} />
+      ) : !configured ? (
+        <div className="ai-status-card">
+          <div className="ai-status-title">尚未配置 AI 服务商</div>
+          <div className="ai-status-sub">本项目不内置任何 Key——配置只保存在你的设备上。<br />支持 DeepSeek / OpenRouter / 智谱 GLM / 硅基流动 / Ollama 本机。</div>
+          <div className="ai-status-actions">
+            <button className="ai-btn" onClick={() => setShowWizard(true)}>配置服务商</button>
+          </div>
+        </div>
+      ) : (
+        <div className="ai-status-card">
+          <div className="ai-status-title">✦ {provider!.name} · {cfg!.model}</div>
+          <div className="ai-status-sub">解读定位：典籍结构的文化研究视角——AI 说的每一颗星，盘上都找得到。</div>
+          <div className="ai-status-actions">
+            <button className="ai-btn ghost" onClick={() => setShowWizard(true)}>更换</button>
+            <button className="ai-btn ghost" onClick={() => { if (activeId) { removeProvider(activeId); clearActiveProviderId(); setActiveId(null); setOutput(''); setErr(''); } }}>清除</button>
+          </div>
+        </div>
+      )}
+
+      {configured && !streaming && (
+        <>
+          <div className="ai-entries">
+            <button className="ai-entry" onClick={() => bazi && run(buildBaziPrompt(bazi))} disabled={!bazi}>
+              <div className="ai-entry-icon">☰</div>
+              <div className="ai-entry-name">四柱解读</div>
+              <div className="ai-entry-note">{bazi ? '基于当前盘面结构' : '请先在四柱排盘页生成盘面'}</div>
+            </button>
+            <button className="ai-entry" onClick={() => ziwei && run(buildZiweiPrompt(buildZiweiSummary(ziwei)))} disabled={!ziwei}>
+              <div className="ai-entry-icon">✦</div>
+              <div className="ai-entry-name">紫微解读</div>
+              <div className="ai-entry-note">{ziwei ? '基于当前命盘结构' : '请先在紫微命盘页起盘'}</div>
+            </button>
+          </div>
+          <div className="ai-dream">
+            <div className="kw-label">解梦（描述你的梦，越具体越好）</div>
+            <textarea className="kw-input" value={dream} placeholder="例如：梦见在老家的院子里，一口井里捞出了很多鱼……" onChange={(e) => setDream(e.target.value)} />
+            <div className="ai-status-actions">
+              <button className="ai-btn" onClick={() => dream.trim() && run(buildDreamPrompt(dream))} disabled={!dream.trim()}>开始解梦</button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {(output || streaming || err) && (
+        <div className="ai-output-wrap">
+          <div className="ai-output-title">典籍结构解读{streaming && ' · 生成中'}</div>
+          {streaming && <button className="ai-btn ghost ai-stop" onClick={stop}>■ 停止</button>}
+          {err ? <div className="ai-error">✗ {err}</div> : (
+            <div className="ai-output">
+              {output}
+              {streaming && <span className="ai-cursor" />}
+            </div>
+          )}
+          {output && !streaming && <div className="ai-safety">{SAFETY_TAIL}</div>}
+        </div>
+      )}
+    </div>
+  );
+}

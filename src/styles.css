@@ -321,3 +321,44 @@ button:hover { filter: brightness(1.1); }
   .yiji-grid { grid-template-columns: 1fr; }
   .energy-grid { grid-template-columns: 1fr 1fr; }
 }
+/* ============ AI 解读（P2-β）============ */
+.ai-status-card { margin: 0 auto 18px; max-width: 640px; border: 1px solid rgba(212,175,55,.25); background: linear-gradient(180deg, rgba(212,175,55,.07), rgba(0,0,0,.25)); border-radius: 12px; padding: 18px 20px; text-align: center; }
+.ai-status-title { font-family: 'Noto Serif SC', serif; color: var(--accent); font-size: 15px; letter-spacing: 2px; margin-bottom: 8px; }
+.ai-status-sub { color: #9a8f7a; font-size: 12px; line-height: 1.8; }
+.ai-status-actions { margin-top: 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.ai-btn { background: linear-gradient(135deg, #d4af37, #b8860b); color: #1a1408; border: none; border-radius: 8px; padding: 8px 22px; font-size: 13px; cursor: pointer; letter-spacing: 1px; font-weight: 600; }
+.ai-btn.ghost { background: transparent; color: #d4af37; border: 1px solid rgba(212,175,55,.4); }
+.ai-btn:disabled { opacity: .35; cursor: not-allowed; }
+.kw-wrap { margin: 0 auto; max-width: 640px; border: 1px solid rgba(212,175,55,.25); background: rgba(0,0,0,.25); border-radius: 12px; padding: 18px 20px; }
+.kw-title { font-family: 'Noto Serif SC', serif; color: var(--accent); font-size: 15px; letter-spacing: 2px; text-align: center; }
+.kw-sub { color: #8a8065; font-size: 11.5px; line-height: 1.7; text-align: center; margin: 8px 0 4px; }
+.kw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin: 12px 0 6px; }
+.kw-card { border: 1px solid rgba(212,175,55,.22); background: rgba(0,0,0,.3); border-radius: 10px; padding: 10px 6px; cursor: pointer; text-align: center; }
+.kw-card.sel { border-color: #d4af37; background: rgba(212,175,55,.1); box-shadow: 0 0 10px rgba(212,175,55,.15); }
+.kw-name { color: #e8d9b0; font-size: 13px; font-weight: 600; }
+.kw-hint { color: #8a8065; font-size: 10px; margin-top: 3px; }
+.kw-hintline { color: #9a8f7a; font-size: 11.5px; line-height: 1.6; margin: 6px 0 4px; }
+.kw-field { margin: 10px 0; }
+.kw-label { color: #9a8f7a; font-size: 12px; margin-bottom: 5px; letter-spacing: 1px; }
+.kw-input { width: 100%; box-sizing: border-box; background: rgba(0,0,0,.35); border: 1px solid rgba(212,175,55,.3); border-radius: 8px; color: #f0e6cf; padding: 9px 12px; font-size: 13px; font-family: inherit; }
+.kw-input:focus { outline: none; border-color: #d4af37; }
+.kw-nok { color: #7ecba3; font-size: 12px; padding: 8px 0; }
+.kw-probe { margin-top: 10px; font-size: 12px; line-height: 1.6; word-break: break-all; text-align: center; }
+.kw-probe.ok { color: #7ecba3; }
+.kw-probe.err { color: #d47a6a; }
+.ai-entries { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; max-width: 640px; margin: 16px auto; }
+.ai-entry { border: 1px solid rgba(212,175,55,.25); background: rgba(0,0,0,.3); border-radius: 12px; padding: 14px 10px; cursor: pointer; text-align: center; }
+.ai-entry:disabled { opacity: .4; cursor: not-allowed; }
+.ai-entry-icon { font-size: 22px; color: var(--accent); }
+.ai-entry-name { color: #e8d9b0; font-size: 14px; font-weight: 600; margin-top: 6px; letter-spacing: 2px; }
+.ai-entry-note { color: #8a8065; font-size: 11px; margin-top: 4px; }
+.ai-dream { max-width: 640px; margin: 4px auto 0; }
+.ai-dream textarea { min-height: 88px; resize: vertical; }
+.ai-output-wrap { max-width: 680px; margin: 18px auto 0; border: 1px solid rgba(212,175,55,.2); background: rgba(0,0,0,.35); border-radius: 12px; padding: 16px 18px; }
+.ai-output-title { color: var(--accent2); font-size: 13px; letter-spacing: 2px; margin-bottom: 10px; }
+.ai-stop { float: right; margin-top: -4px; padding: 4px 12px; font-size: 12px; }
+.ai-output { color: #d8cdb2; font-size: 13.5px; line-height: 1.9; white-space: pre-wrap; font-family: 'Noto Serif SC', serif; }
+.ai-cursor { display: inline-block; width: 2px; height: 14px; background: #d4af37; margin-left: 2px; vertical-align: middle; animation: aiblink .8s infinite; }
+@keyframes aiblink { 50% { opacity: 0; } }
+.ai-safety { color: #8a8065; font-size: 11px; margin-top: 12px; text-align: center; letter-spacing: 1px; }
+.ai-error { color: #d47a6a; font-size: 12.5px; text-align: center; margin-top: 8px; line-height: 1.7; word-break: break-all; }

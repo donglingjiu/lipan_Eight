@@ -41,3 +41,15 @@ export function hasProvider(id: string): boolean {
   const c = loadByok()[id];
   return !!(c && c.key);
 }
+const ACTIVE_KEY = 'lipan.byok.active';
+
+// 当前激活的服务商（单激活位；byok 主存储仍支持多套配置共存）
+export function getActiveProviderId(): string | null {
+  return window.localStorage.getItem(ACTIVE_KEY);
+}
+export function setActiveProviderId(id: string): void {
+  window.localStorage.setItem(ACTIVE_KEY, id);
+}
+export function clearActiveProviderId(): void {
+  window.localStorage.removeItem(ACTIVE_KEY);
+}
