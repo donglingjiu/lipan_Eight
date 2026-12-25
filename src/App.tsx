@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import BaziPanel from './components/BaziPanel';
 import ZiweiPanel from './components/ZiweiPanel';
 import FortunePanel from './components/FortunePanel';
@@ -11,7 +12,7 @@ type Tab = 'bazi' | 'ziwei' | 'fortune' | 'ai' | 'about';
 const TABS: { key: Tab; label: string }[] = [
   { key: 'bazi', label: '四柱排盘' },
   { key: 'ziwei', label: '紫微命盘' },
-    { key: 'fortune', label: '今日运势' },
+  { key: 'fortune', label: '今日运势' },
   { key: 'ai', label: 'AI 解读' },
   { key: 'about', label: '关于' },
 ];
@@ -31,13 +32,19 @@ export default function App() {
           </button>
         ))}
       </nav>
-      <main>
-        {tab === 'bazi' && <BaziPanel />}
-        {tab === 'ziwei' && <ZiweiPanel />}
-              {tab === 'fortune' && <FortunePanel />}
-      {tab === 'ai' && <AiPanel />}
-      {tab === 'about' && <AboutPanel />}
-      </main>
+      <AnimatePresence mode="wait">
+        <motion.main key={tab}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}>
+          {tab === 'bazi' && <BaziPanel />}
+          {tab === 'ziwei' && <ZiweiPanel />}
+          {tab === 'fortune' && <FortunePanel />}
+          {tab === 'ai' && <AiPanel />}
+          {tab === 'about' && <AboutPanel />}
+        </motion.main>
+      </AnimatePresence>
       <Disclaimer />
     </div>
   );

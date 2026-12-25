@@ -1,0 +1,15 @@
+:root {
+  --c-bg: #070b14;
+  --c-panel: rgba(15,22,38,.72);
+  --c-border: rgba(212,175,55,.28);
+  --c-accent: #d4af37;
+  --c-accent2: #4a9eff;
+  --c-text: #e8e4d8;
+  --c-muted: #8a94a6;
+  --c-good: #4ade80;
+  --c-bad: #f87171;
+  --radius-s: 8px;  --radius-m: 14px;  --radius-l: 22px;
+  --sp-1: 6px; --sp-2: 12px; --sp-3: 18px; --sp-4: 26px;
+  --shadow-card: 0 18px 40px rgba(0,0,0,.45);
+  --fs-body: 14px; --fs-title: 20px;
+}
