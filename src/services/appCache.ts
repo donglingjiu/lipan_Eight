@@ -1,27 +1,12 @@
 // 服务层：跨面板轻量缓存——四柱/紫微结果供给 AI 面板（纯前端内存，刷新即清，不落盘）
-// 紫微用本地结构类型（duck typing）：iztro 的 FunctionalAstrolabe 结构兼容，不依赖其类型导出路径
+// 类型直接复用两枚引擎的产出：四柱 BaziResult / 紫微 ZiweiResult（自家引擎，零兼容层）
 import type { BaziResult } from '../engines/bazi';
-
-export interface ZiweiStar { name: string; mutagen?: string }
-export interface ZiweiPalace {
-  name: string;
-  heavenlyStem: string;
-  earthlyBranch: string;
-  isBodyPalace?: boolean;
-  majorStars: ZiweiStar[];
-  minorStars: ZiweiStar[];
-}
-export interface ZiweiAstro {
-  soul: string;
-  body: string;
-  fiveElementsClass: string;
-  palaces: ZiweiPalace[];
-}
+import type { ZiweiResult } from '../engines/ziwei';
 
 let baziCache: BaziResult | null = null;
-let ziweiCache: ZiweiAstro | null = null;
+let ziweiCache: ZiweiResult | null = null;
 
 export function setBaziCache(r: BaziResult): void { baziCache = r; }
-export function setZiweiCache(a: ZiweiAstro): void { ziweiCache = a; }
+export function setZiweiCache(r: ZiweiResult): void { ziweiCache = r; }
 export function getBaziCache(): BaziResult | null { return baziCache; }
-export function getZiweiCache(): ZiweiAstro | null { return ziweiCache; }
+export function getZiweiCache(): ZiweiResult | null { return ziweiCache; }

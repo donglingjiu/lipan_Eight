@@ -5,15 +5,15 @@ import { streamChat, buildBaziPrompt, buildZiweiPrompt, buildDreamPrompt, SAFETY
 import { getBaziCache, getZiweiCache } from '../services/appCache';
 import KeyWizard from './KeyWizard';
 import type { BaziResult } from '../engines/bazi';
-import type { ZiweiAstro } from '../services/appCache';
+import type { ZiweiResult } from '../engines/ziwei';
 
-// 紫微结构摘要（grounding 素材）：命主/身主/五行局 + 十二宫主星（含四化标记）
-function buildZiweiSummary(lb: ZiweiAstro): string {
-  const lines: string[] = ['命主 ' + lb.soul + '，身主 ' + lb.body + '，五行局 ' + lb.fiveElementsClass + '。'];
-  for (const p of lb.palaces) {
-    const majors = p.majorStars.map((s) => s.name + (s.mutagen ? '〔' + s.mutagen + '〕' : '')).join('、');
-    const minors = p.minorStars.map((s) => s.name).join('、');
-    lines.push(p.name + (p.isBodyPalace ? '〔身宫〕' : '') + '·' + p.heavenlyStem + p.earthlyBranch + '：' + (majors || '无主星') + (minors ? '；辅星 ' + minors : ''));
+// 紫微结构摘要（grounding 素材）：命主/身主/五行局 + 十二宫主星（亮度+四化）与辅星
+function buildZiweiSummary(r: ZiweiResult): string {
+  const lines: string[] = ['命主 ' + r.soul + '，身主 ' + r.body + '，五行局 ' + r.fiveElementsClass + '。'];
+  for (const p of r.palaces) {
+    const majors = p.majorStars.map((s) => s.name + (s.brightness ? '(' + s.brightness + ')' : '') + (s.mutagen ? '〔' + s.mutagen + '〕' : '')).join('、');
+    const minors = p.minorStars.map((s) => s.name + (s.mutagen ? '〔' + s.mutagen + '〕' : '')).join('、');
+    lines.push(p.name + (p.isBodyPalace ? '〔身宫〕' : '') + (p.isOriginalPalace ? '〔来因〕' : '') + '·' + p.ganZhi + '：' + (majors || '无主星') + (minors ? '；辅星 ' + minors : ''));
   }
   return lines.join('\n');
 }
@@ -22,7 +22,7 @@ export default function AiPanel() {
   const [activeId, setActiveId] = useState<string | null>(() => getActiveProviderId());
   const [showWizard, setShowWizard] = useState(false);
   const [bazi, setBazi] = useState<BaziResult | null>(() => getBaziCache());
-  const [ziwei, setZiwei] = useState<ZiweiAstro | null>(() => getZiweiCache());
+  const [ziwei, setZiwei] = useState<ZiweiResult | null>(() => getZiweiCache());
   const [dream, setDream] = useState('');
   const [output, setOutput] = useState('');
   const [streaming, setStreaming] = useState(false);

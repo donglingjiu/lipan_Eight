@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { setBaziCache } from '../services/appCache';
 import { motion } from 'framer-motion';
 import ZodiacWheel from './ZodiacWheel';
 import { calcBazi } from '../engines/bazi';
@@ -18,7 +19,7 @@ export default function BaziPanel() {
       if (!y || !m || !d) throw new Error('请选择有效日期');
       setCasting(true);
         window.setTimeout(() => {
-          setResult(calcBazi(y, m, d, hour));
+          const r = calcBazi(y, m, d, hour); setResult(r); setBaziCache(r);
           setError('');
           setCasting(false);
         }, 800);

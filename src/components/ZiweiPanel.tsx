@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
+import { setZiweiCache } from '../services/appCache';
 import { calcZiwei } from '../engines/ziwei';
 import type { ZiweiResult, ZiweiPalaceItem } from '../engines/ziwei';
 
@@ -94,7 +95,7 @@ export default function ZiweiPanel() {
 
   const handleCalc = () => {
     try {
-      setResult(calcZiwei(date, timeIndex, gender));
+      const r = calcZiwei(date, timeIndex, gender); setResult(r); setZiweiCache(r);
       setError('');
     } catch (e: unknown) {
       setError('排盘异常：' + String(e));

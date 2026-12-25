@@ -2,15 +2,17 @@ import { useState } from 'react';
 import BaziPanel from './components/BaziPanel';
 import ZiweiPanel from './components/ZiweiPanel';
 import FortunePanel from './components/FortunePanel';
+import AiPanel from './components/AiPanel';
 import AboutPanel from './components/AboutPanel';
 import Disclaimer from './components/Disclaimer';
 
-type Tab = 'bazi' | 'ziwei' | 'fortune' | 'about';
+type Tab = 'bazi' | 'ziwei' | 'fortune' | 'ai' | 'about';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'bazi', label: '四柱排盘' },
   { key: 'ziwei', label: '紫微命盘' },
     { key: 'fortune', label: '今日运势' },
+  { key: 'ai', label: 'AI 解读' },
   { key: 'about', label: '关于' },
 ];
 
@@ -33,6 +35,7 @@ export default function App() {
         {tab === 'bazi' && <BaziPanel />}
         {tab === 'ziwei' && <ZiweiPanel />}
               {tab === 'fortune' && <FortunePanel />}
+      {tab === 'ai' && <AiPanel />}
       {tab === 'about' && <AboutPanel />}
       </main>
       <Disclaimer />
