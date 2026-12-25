@@ -60,7 +60,9 @@ export default function AiPanel() {
     } catch (e) {
       const er = e as Error;
       if (er.name === 'AbortError') setOutput((o) => o + '\n\n〔已停止〕');
-      else setErr(er.message);
+      else setErr(er.message === 'Failed to fetch'
+        ? '无法连接——可能被浏览器跨域策略（CORS）拦截：该服务商不支持网页直连。建议使用桌面版（免跨域限制），或更换 OpenRouter / 硅基流动 / Ollama 本机'
+        : er.message);
     } finally {
       setStreaming(false);
       abortRef.current = null;

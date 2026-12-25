@@ -362,3 +362,4 @@ button:hover { filter: brightness(1.1); }
 @keyframes aiblink { 50% { opacity: 0; } }
 .ai-safety { color: #8a8065; font-size: 11px; margin-top: 12px; text-align: center; letter-spacing: 1px; }
 .ai-error { color: #d47a6a; font-size: 12.5px; text-align: center; margin-top: 8px; line-height: 1.7; word-break: break-all; }
+.kw-cors { display: block; margin-top: 6px; color: #d4a24a; font-size: 11.5px; line-height: 1.7; }

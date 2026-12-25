@@ -1,5 +1,7 @@
 // 服务层：BYOK 服务商模板（BYOK = Bring Your Own Key）
 // 合规底线：本项目不内置任何 Key、不代理任何请求、不收集任何数据——Key 与请求都发生在用户本机
+import { doFetch } from './http';
+
 export interface Provider {
   id: string;
   name: string;
@@ -72,7 +74,7 @@ export async function testProvider(p: Provider, apiKey: string, model?: string):
   const ctrl = new AbortController();
   const timer = window.setTimeout(() => ctrl.abort(), 10000);
   try {
-    const res = await fetch(url, {
+    const res = await doFetch(url, {
       method: 'POST',
       headers,
       signal: ctrl.signal,

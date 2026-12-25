@@ -1,6 +1,7 @@
 // 服务层：AI 流式调用 + Grounding 提示词（典籍结构解读）
 // 合规设计：系统提示强制"只用数据中的信息、禁断语、禁现实建议"，输出固定合规尾注
 import type { Provider } from './providers';
+import { doFetch } from './http';
 import type { BaziResult } from '../engines/bazi';
 
 export interface ChatMessage { role: 'system' | 'user' | 'assistant'; content: string }
@@ -87,7 +88,7 @@ export async function streamChat(opts: StreamOptions): Promise<string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (opts.provider.needsKey && opts.apiKey) headers['Authorization'] = 'Bearer ' + opts.apiKey;
 
-  const res = await fetch(base + '/chat/completions', {
+  const res = await doFetch(base + '/chat/completions', {
     method: 'POST',
     headers,
     signal: opts.signal,

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { PROVIDERS, getProvider, testProvider, type ProbeResult } from '../services/providers';
+import { isTauri } from '../services/http';
 import { saveProvider, setActiveProviderId } from '../services/byok';
 
 // Key 引导流程：选服务商 → 填 Key/模型 → 探活 → 保存
@@ -39,7 +40,9 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
   return (
     <div className="kw-wrap">
       <div className="kw-title">配置 AI 服务商</div>
-      <div className="kw-sub">本项目不内置任何 Key——配置只保存在你的设备上，请求也直接从你的设备发出。</div>
+      <div className="kw-sub">本项目不内置任何 Key——配置只保存在你的设备上，请求也直接从你的设备发出。
+        {!isTauri && <span className="kw-cors">网页版受浏览器跨域（CORS）限制：DeepSeek、智谱等可能不支持直连——推荐 OpenRouter / 硅基流动 / Ollama 本机；桌面版无此限制。</span>}
+      </div>
       <div className="kw-grid">
         {PROVIDERS.map((p) => (
           <div key={p.id} className={'kw-card' + (p.id === pid ? ' sel' : '')} onClick={() => setPid(p.id)}>
