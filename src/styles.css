@@ -365,3 +365,7 @@ button:hover { filter: brightness(1.1); }
 
 /* ===== 签筒：真实视觉资产 + 金边展示窗 ===== */
 .sign-tube-img { display: block; width: 220px; max-width: 100%; margin: 0 auto; border-radius: 14px; border: 1px solid rgba(212,175,55,.35); box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 24px rgba(212,175,55,.12); }
+/* ===== 签筒资产 v2：裁底部水印带 / 宽窗居中 / 签区标题归金 ===== */
+.sign-tube-img { display: block; width: 220px; max-width: 100%; margin: 0 auto; aspect-ratio: 300 / 372; object-fit: cover; object-position: top; border-radius: 14px; border: 1px solid rgba(212,175,55,.35); box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 24px rgba(212,175,55,.12); }
+.sign-stage { display: flex; justify-content: center; width: 100%; }
+.sign-section h3 { color: var(--accent); }
