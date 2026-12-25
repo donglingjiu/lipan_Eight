@@ -1,4 +1,4 @@
-﻿// 引擎层：紫微斗数十二宫星曜结构（纯本地计算，不联网）
+// 引擎层：紫微斗数十二宫星曜结构（纯本地计算，不联网）
 import { astro } from 'iztro';
 
 export interface ZiweiStarItem {
@@ -49,4 +49,16 @@ export function calcZiwei(solarDate: string, timeIndex: number, gender: '男' | 
     fiveElementsClass: astrolabe.fiveElementsClass,
     palaces,
   };
+}
+
+// 公农历双轨入口：lunar 先转 Solar，timeIndex/gender 语义不变
+import { Lunar } from 'lunar-typescript';
+export function calcZiweiByCal(solarDate: string, timeIndex: number, gender: '男' | '女', cal: 'solar' | 'lunar'): ZiweiResult {
+  let d = solarDate;
+  if (cal === 'lunar') {
+    const [y, m, dd] = solarDate.split('-').map(Number);
+    const s = Lunar.fromYmd(y, m, dd).getSolar();
+    d = s.getYear() + '-' + String(s.getMonth()).padStart(2, '0') + '-' + String(s.getDay()).padStart(2, '0');
+  }
+  return calcZiwei(d, timeIndex, gender);
 }

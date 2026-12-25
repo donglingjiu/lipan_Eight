@@ -18,59 +18,38 @@ function buildZiweiSummary(r: ZiweiResult): string {
   return lines.join('\n');
 }
 
+const CONCERNS = ['事业', '情感', '财运', '健康', '学业', '人际', '其他'];
+
 export default function AiPanel() {
   const [activeId, setActiveId] = useState<string | null>(() => getActiveProviderId());
   const [showWizard, setShowWizard] = useState(false);
   const [bazi, setBazi] = useState<BaziResult | null>(() => getBaziCache());
   const [ziwei, setZiwei] = useState<ZiweiResult | null>(() => getZiweiCache());
   const [dream, setDream] = useState('');
+  const [concernCat, setConcernCat] = useState('事业');
+  const [concernNote, setConcernNote] = useState('');
   const [output, setOutput] = useState('');
   const [streaming, setStreaming] = useState(false);
   const [err, setErr] = useState('');
   const abortRef = useRef<AbortController | null>(null);
-
   const provider = activeId ? getProvider(activeId) : undefined;
   const cfg = activeId ? getProviderConfig(activeId) : undefined;
   const configured = !!(provider && cfg && (provider.needsKey ? cfg.key : true));
-
-  const refresh = () => {
-    setActiveId(getActiveProviderId());
-    setBazi(getBaziCache());
-    setZiwei(getZiweiCache());
-    setShowWizard(false);
-  };
-
+  const concern = () => ({ category: concernCat, note: concernNote.trim() });
+  const refresh = () => { setActiveId(getActiveProviderId()); setBazi(getBaziCache()); setZiwei(getZiweiCache()); setShowWizard(false); };
   const run = async (messages: ChatMessage[]) => {
     if (!provider || !cfg) return;
-    setErr('');
-    setOutput('');
-    setStreaming(true);
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
+    setErr(''); setOutput(''); setStreaming(true);
+    const ctrl = new AbortController(); abortRef.current = ctrl;
     try {
-      await streamChat({
-        provider,
-        apiKey: cfg.key,
-        model: cfg.model,
-        baseUrl: cfg.baseUrl,
-        messages,
-        onDelta: (d) => setOutput((o) => o + d),
-        signal: ctrl.signal,
-      });
+      await streamChat({ provider, apiKey: cfg.key, model: cfg.model, baseUrl: cfg.baseUrl, messages, onDelta: (d) => setOutput((o) => o + d), signal: ctrl.signal });
     } catch (e) {
       const er = e as Error;
       if (er.name === 'AbortError') setOutput((o) => o + '\n\n〔已停止〕');
-      else setErr(er.message === 'Failed to fetch'
-        ? '无法连接——可能被浏览器跨域策略（CORS）拦截：该服务商不支持网页直连。建议使用桌面版（免跨域限制），或更换 OpenRouter / 硅基流动 / Ollama 本机'
-        : er.message);
-    } finally {
-      setStreaming(false);
-      abortRef.current = null;
-    }
+      else setErr(er.message === 'Failed to fetch' ? '无法连接——可能被浏览器跨域策略（CORS）拦截：该服务商不支持网页直连。建议使用桌面版（免跨域限制），或更换 OpenRouter / 硅基流动 / Ollama 本机' : er.message);
+    } finally { setStreaming(false); abortRef.current = null; }
   };
-
   const stop = () => abortRef.current?.abort();
-
   return (
     <div className="ai-panel">
       {showWizard ? (
@@ -93,16 +72,25 @@ export default function AiPanel() {
           </div>
         </div>
       )}
-
       {configured && !streaming && (
         <>
+          <div className="ai-concern">
+            <div className="kw-label">占事背景（可选）——告诉 AI 你想问什么</div>
+            <div className="ai-concern-row">
+              <select value={concernCat} onChange={(e) => setConcernCat(e.target.value)}>
+                {CONCERNS.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <textarea value={concernNote} placeholder="例如：今年想换工作，纠结要不要接受外地的 offer……（不填则只做结构解读）" onChange={(e) => setConcernNote(e.target.value)} />
+            </div>
+            <div className="kw-hint">补充后，解读会围绕该事项的典籍视角展开（仍只描述结构、不做预判）。</div>
+          </div>
           <div className="ai-entries">
-            <button className="ai-entry" onClick={() => bazi && run(buildBaziPrompt(bazi))} disabled={!bazi}>
+            <button className="ai-entry" onClick={() => bazi && run(buildBaziPrompt(bazi, concern()))} disabled={!bazi}>
               <div className="ai-entry-icon">☰</div>
               <div className="ai-entry-name">四柱解读</div>
               <div className="ai-entry-note">{bazi ? '基于当前盘面结构' : '请先在四柱排盘页生成盘面'}</div>
             </button>
-            <button className="ai-entry" onClick={() => ziwei && run(buildZiweiPrompt(buildZiweiSummary(ziwei)))} disabled={!ziwei}>
+            <button className="ai-entry" onClick={() => ziwei && run(buildZiweiPrompt(buildZiweiSummary(ziwei), concern()))} disabled={!ziwei}>
               <div className="ai-entry-icon">✦</div>
               <div className="ai-entry-name">紫微解读</div>
               <div className="ai-entry-note">{ziwei ? '基于当前命盘结构' : '请先在紫微命盘页起盘'}</div>
@@ -117,16 +105,12 @@ export default function AiPanel() {
           </div>
         </>
       )}
-
       {(output || streaming || err) && (
         <div className="ai-output-wrap">
           <div className="ai-output-title">典籍结构解读{streaming && ' · 生成中'}</div>
           {streaming && <button className="ai-btn ghost ai-stop" onClick={stop}>■ 停止</button>}
           {err ? <div className="ai-error">✗ {err}</div> : (
-            <div className="ai-output">
-              {output}
-              {streaming && <span className="ai-cursor" />}
-            </div>
+            <div className="ai-output">{output}{streaming && <span className="ai-cursor" />}</div>
           )}
           {output && !streaming && <div className="ai-safety">{SAFETY_TAIL}</div>}
         </div>
