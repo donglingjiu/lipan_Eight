@@ -134,3 +134,13 @@ export async function streamChat(opts: StreamOptions): Promise<string> {
   }
   return full;
 }
+// 六爻解卦 prompt：grounding=卦象装卦结构；只述典籍框架下的结构关系，不预判吉凶
+export function buildLiuyaoPrompt(facts: string, concern?: { category: string; note?: string } | null): ChatMessage[] {
+  const extra = concern && (concern.category || concern.note)
+    ? '\n\n求测背景：' + (concern.category || '') + (concern.note ? '——' + concern.note : '') + '。解读请紧扣此背景。'
+    : '';
+  return [
+    { role: 'system', content: BASE_RULES + '\n\n本轮任务：六爻卦象解读。要求：1. 只使用下方卦象素材中的信息（卦名/卦辞/六亲/世应/六神/动爻/用神），不虚构任何爻位内容；2. 结构分四节：〔卦象速览〕〔传统卦辞的典籍视角〕〔爻位结构看点（世应关系、用神所处、动爻变化）〕〔一条开放性提问〕；3. 只描述典籍框架下的结构关系，不预判吉凶、不给现实建议；4. 短段落与小标题，总长不超过 600 字。' + extra },
+    { role: 'user', content: facts },
+  ];
+}

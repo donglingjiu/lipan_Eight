@@ -403,3 +403,27 @@ button:hover { filter: brightness(1.1); }
 .report-block-title { color: var(--c-text); font-size: 14px; font-weight: 700; margin-bottom: 4px; }
 .report-line { color: var(--c-muted); font-size: 14px; line-height: 1.75; margin: 0; }
 .report-foot { color: var(--c-muted); font-size: 12px; opacity: .75; padding-top: var(--sp-2); border-top: 1px dashed var(--c-border); }
+/* ===== P5-1 六爻 ===== */
+.liuyao-throw { display: flex; flex-direction: column; gap: 10px; background: rgba(212,175,55,.05); border: 1px solid var(--c-border); border-radius: var(--radius-m); padding: var(--sp-2); margin-top: var(--sp-3); }
+.liuyao-throw-item { display: flex; align-items: center; gap: var(--sp-2); }
+.liuyao-throw-label { color: var(--c-muted); width: 44px; flex: none; }
+.liuyao-coins { display: flex; gap: 8px; }
+.liuyao-coin { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--c-accent); background: radial-gradient(circle at 30% 30%, #f2d488, #d4af37); color: #3d2b00; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.liuyao-throw-val { color: var(--c-text); margin-left: auto; font-size: 13px; }
+.liuyao-gua-head { display: flex; align-items: baseline; gap: var(--sp-2); margin-top: var(--sp-3); }
+.liuyao-gua-name { color: var(--c-accent); font-size: 20px; font-weight: 700; letter-spacing: .08em; }
+.liuyao-gua-palace { color: var(--c-muted); font-size: 14px; }
+.liuyao-gua-bian { color: var(--c-text); font-size: 14px; }
+.liuyao-table { border: 1px solid var(--c-border); border-radius: var(--radius-m); overflow: hidden; margin-top: var(--sp-2); }
+.liuyao-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--c-border); font-size: 14px; }
+.liuyao-row:last-child { border-bottom: none; }
+.liuyao-row.is-sy { background: rgba(212,175,55,.08); }
+.liuyao-row.is-yong { border-left: 3px solid var(--c-accent); background: rgba(212,175,55,.10); }
+.liuyao-shen { color: var(--c-muted); width: 44px; flex: none; }
+.liuyao-lq { color: var(--c-accent); width: 48px; font-weight: 700; flex: none; }
+.liuyao-gz { color: var(--c-text); width: 92px; flex: none; }
+.liuyao-tag { border: 1px solid var(--c-accent); color: var(--c-accent); border-radius: 4px; font-size: 12px; padding: 0 6px; }
+.liuyao-move { color: #e06c75; font-weight: 700; }
+.liuyao-bian { color: var(--c-muted); font-size: 13px; }
+.liuyao-ci { color: var(--c-muted); font-size: 13px; line-height: 1.7; margin: var(--sp-2) 0 0; }
+.liuyao-hint { color: var(--c-muted); font-size: 13px; }

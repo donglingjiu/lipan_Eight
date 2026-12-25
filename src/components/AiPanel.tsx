@@ -1,11 +1,12 @@
 import { useState, useRef } from 'react';
 import { getProvider } from '../services/providers';
 import { getProviderConfig, removeProvider, getActiveProviderId, clearActiveProviderId } from '../services/byok';
-import { streamChat, buildBaziPrompt, buildZiweiPrompt, buildDreamPrompt, SAFETY_TAIL, type ChatMessage } from '../services/ai';
-import { getBaziCache, getZiweiCache } from '../services/appCache';
+import { streamChat, buildBaziPrompt, buildZiweiPrompt, buildDreamPrompt, buildLiuyaoPrompt, SAFETY_TAIL, type ChatMessage } from '../services/ai';
+import { getBaziCache, getZiweiCache, getLiuyaoCache } from '../services/appCache';
 import KeyWizard from './KeyWizard';
 import type { BaziResult } from '../engines/bazi';
 import type { ZiweiResult } from '../engines/ziwei';
+import { buildLiuyaoSummary, type LiuyaoResult } from '../engines/liuyao';
 
 // 紫微结构摘要（grounding 素材）：命主/身主/五行局 + 十二宫主星（亮度+四化）与辅星
 function buildZiweiSummary(r: ZiweiResult): string {
@@ -25,6 +26,7 @@ export default function AiPanel() {
   const [showWizard, setShowWizard] = useState(false);
   const [bazi, setBazi] = useState<BaziResult | null>(() => getBaziCache());
   const [ziwei, setZiwei] = useState<ZiweiResult | null>(() => getZiweiCache());
+  const [liuyao, setLiuyao] = useState<LiuyaoResult | null>(() => getLiuyaoCache());
   const [dream, setDream] = useState('');
   const [concernCat, setConcernCat] = useState('事业');
   const [concernNote, setConcernNote] = useState('');
@@ -36,7 +38,7 @@ export default function AiPanel() {
   const cfg = activeId ? getProviderConfig(activeId) : undefined;
   const configured = !!(provider && cfg && (provider.needsKey ? cfg.key : true));
   const concern = () => ({ category: concernCat, note: concernNote.trim() });
-  const refresh = () => { setActiveId(getActiveProviderId()); setBazi(getBaziCache()); setZiwei(getZiweiCache()); setShowWizard(false); };
+  const refresh = () => { setActiveId(getActiveProviderId()); setBazi(getBaziCache()); setZiwei(getZiweiCache()); setLiuyao(getLiuyaoCache()); setShowWizard(false); };
   const run = async (messages: ChatMessage[]) => {
     if (!provider || !cfg) return;
     setErr(''); setOutput(''); setStreaming(true);
@@ -94,6 +96,11 @@ export default function AiPanel() {
               <div className="ai-entry-icon">✦</div>
               <div className="ai-entry-name">紫微解读</div>
               <div className="ai-entry-note">{ziwei ? '基于当前命盘结构' : '请先在紫微命盘页起盘'}</div>
+            </button>
+            <button className="ai-entry" onClick={() => liuyao && run(buildLiuyaoPrompt(buildLiuyaoSummary(liuyao), concern()))} disabled={!liuyao}>
+              <div className="ai-entry-icon">☯</div>
+              <div className="ai-entry-name">六爻解读</div>
+              <div className="ai-entry-note">{liuyao ? '基于当前卦象结构' : '请先在六爻起卦页摇卦'}</div>
             </button>
           </div>
           <div className="ai-dream">

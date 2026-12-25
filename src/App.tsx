@@ -4,14 +4,16 @@ import BaziPanel from './components/BaziPanel';
 import ZiweiPanel from './components/ZiweiPanel';
 import FortunePanel from './components/FortunePanel';
 import AiPanel from './components/AiPanel';
+import LiuyaoPanel from './components/LiuyaoPanel';
 import AboutPanel from './components/AboutPanel';
 import Disclaimer from './components/Disclaimer';
 
-type Tab = 'bazi' | 'ziwei' | 'fortune' | 'ai' | 'about';
+type Tab = 'bazi' | 'ziwei' | 'liuyao' | 'fortune' | 'ai' | 'about';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'bazi', label: '四柱排盘' },
   { key: 'ziwei', label: '紫微命盘' },
+  { key: 'liuyao', label: '六爻起卦' },
   { key: 'fortune', label: '今日运势' },
   { key: 'ai', label: 'AI 解读' },
   { key: 'about', label: '关于' },
@@ -40,6 +42,7 @@ export default function App() {
           transition={{ duration: 0.18, ease: 'easeOut' }}>
           {tab === 'bazi' && <BaziPanel />}
           {tab === 'ziwei' && <ZiweiPanel />}
+          {tab === 'liuyao' && <LiuyaoPanel />}
           {tab === 'fortune' && <FortunePanel />}
           {tab === 'ai' && <AiPanel />}
           {tab === 'about' && <AboutPanel />}

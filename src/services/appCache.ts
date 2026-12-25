@@ -10,3 +10,9 @@ export function setBaziCache(r: BaziResult): void { baziCache = r; }
 export function setZiweiCache(r: ZiweiResult): void { ziweiCache = r; }
 export function getBaziCache(): BaziResult | null { return baziCache; }
 export function getZiweiCache(): ZiweiResult | null { return ziweiCache; }
+// 六爻卦象缓存
+import type { LiuyaoResult } from '../engines/liuyao';
+export function getLiuyaoCache(): LiuyaoResult | null {
+  try { const v = localStorage.getItem('lipan.liuyao'); return v ? JSON.parse(v) as LiuyaoResult : null; } catch { return null; }
+}
+export function setLiuyaoCache(r: LiuyaoResult) { try { localStorage.setItem('lipan.liuyao', JSON.stringify(r)); } catch { /* ignore */ } }
