@@ -363,11 +363,13 @@ button:hover { filter: brightness(1.1); }
 .ai-safety { color: #8a8065; font-size: 11px; margin-top: 12px; text-align: center; letter-spacing: 1px; }
 .ai-error { color: #d47a6a; font-size: 12.5px; text-align: center; margin-top: 8px; line-height: 1.7; word-break: break-all; }
 .kw-cors { display: block; margin-top: 6px; color: #d4a24a; font-size: 11.5px; line-height: 1.7; }
-/* ===== 签筒 3D v2（竹签筒质感修正） ===== */
-.sign-tube { position: relative; width: 150px; height: 180px; margin: 0 auto; filter: drop-shadow(0 16px 22px rgba(0,0,0,.5)); }
-.sign-sticks { position: absolute; top: 34px; left: 0; right: 0; height: 70px; display: flex; justify-content: center; align-items: flex-end; }
-.sign-stick { width: 6px; height: 40px; margin: 0 -2.5px; background: linear-gradient(90deg, #9a8a60, #cdbd93 45%, #8f7f55); border-radius: 3px 3px 1px 1px; transform-origin: 50% 100%; box-shadow: 0 0 1px rgba(0,0,0,.5); position: relative; }
-.sign-stick::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 7px; background: linear-gradient(180deg, #8e2b20, #6e1f16); border-radius: 3px 3px 0 0; }
-.sign-tube-body { position: absolute; bottom: 0; left: 12px; right: 12px; height: 105px; background: linear-gradient(90deg, #2e4636, #4a6b52 22%, #35503f 50%, #52745c 74%, #24382c); border-radius: 12px 12px 16px 16px; box-shadow: inset 0 12px 16px rgba(0,0,0,.45), inset 0 -10px 14px rgba(0,0,0,.5); }
-.sign-tube-body::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 3px, transparent 3px 7px), linear-gradient(180deg, transparent 0 34px, rgba(10,20,14,.5) 34px 38px, transparent 38px 68px, rgba(10,20,14,.5) 68px 72px, transparent 72px); border-radius: inherit; }
-.sign-tube-body::after { content: ''; position: absolute; top: -10px; left: 5px; right: 5px; height: 20px; background: radial-gradient(ellipse at center, #10190f 55%, #22301f 82%, #315040 100%); border-radius: 50%; box-shadow: 0 3px 6px rgba(0,0,0,.55), inset 0 2px 5px rgba(0,0,0,.7); }
+/* ===== 签筒 v3（实物参照版：清代筒比例2.5:1 / 关帝庙扁竹签 / 朱红漆+金字） ===== */
+.sign-tube { position: relative; width: 100px; height: 215px; margin: 0 auto; filter: drop-shadow(0 18px 24px rgba(0,0,0,.55)); }
+.sign-sticks { position: absolute; top: 4px; left: 0; right: 0; height: 112px; display: flex; justify-content: center; align-items: flex-end; }
+.sign-stick { width: 9px; height: 70px; margin: 0 -3px; background: linear-gradient(180deg, #d8b96a 0%, #c8a85e 12%, #e2c88a 32%, #c9a964 70%, #a8904a 100%); border-radius: 2px; transform-origin: 50% 100%; position: relative; box-shadow: inset 1px 0 0 rgba(0,0,0,.18), inset -1px 0 0 rgba(0,0,0,.18); }
+.sign-stick::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 18%; background: linear-gradient(180deg, #b03a28, #8e2b20); border-radius: 2px 2px 0 0; }
+.sign-stick::after { content: ''; position: absolute; top: 30%; left: 30%; right: 30%; height: 42%; background: linear-gradient(180deg, transparent, rgba(212,175,55,.8) 22% 78%, transparent); }
+.sign-tube-body { position: absolute; bottom: 0; left: 4px; right: 4px; height: 135px; background: linear-gradient(90deg, #7a1f18, #b03a28 22%, #8e2b20 50%, #c14a32 74%, #6e1c15); border-radius: 6px 6px 10px 10px; box-shadow: inset 0 12px 16px rgba(0,0,0,.4), inset 0 -10px 14px rgba(0,0,0,.45); }
+.sign-tube-body::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 2px, transparent 2px 6px), linear-gradient(180deg, transparent 0 18px, rgba(212,175,55,.85) 18px 21px, transparent 21px 96px, rgba(212,175,55,.7) 96px 99px, transparent 99px); border-radius: inherit; }
+.sign-tube-body::after { content: ''; position: absolute; top: -9px; left: 3px; right: 3px; height: 18px; background: radial-gradient(ellipse at center, #170a06 55%, #3a140c 82%, #5c2416 100%); border-radius: 50%; box-shadow: 0 3px 6px rgba(0,0,0,.55), inset 0 2px 5px rgba(0,0,0,.7); }
+.sign-tube-label { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); writing-mode: vertical-rl; font-size: 16px; letter-spacing: 5px; color: #e6c15a; text-shadow: 0 1px 3px rgba(0,0,0,.65), 0 0 6px rgba(230,193,90,.25); font-weight: 700; z-index: 3; font-family: 'Kaiti SC', 'STKaiti', serif; }
