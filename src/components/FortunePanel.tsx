@@ -2,6 +2,7 @@
    通胜式确定性演算（同日同签）+ lunar 真历法宜忌 + 抽签仪式动效 */
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
+import signTubeImg from '../assets/sign-tube.png';
 import { getDailyFortune, getDailySign, todayStr } from '../engines/fortune';
 
 export default function FortunePanel() {
@@ -67,28 +68,7 @@ export default function FortunePanel() {
         <h3>每日一签</h3>
         {!revealed ? (
           <motion.div className="sign-stage" animate={shaking ? { rotate: [0, -4, 4, -3, 3, 0] } : { rotate: 0 }} transition={shaking ? { duration: 0.6 } : {}}>
-            <div className="sign-tube">
-          <div className="sign-sticks" aria-hidden="true">
-            <span className="sign-stick" style={{ transform: 'rotate(-6deg)', height: 88 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(-4deg)', height: 70 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(-5deg)', height: 95 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(-2deg)', height: 62 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(-1deg)', height: 84 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(0deg)', height: 55 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(1deg)', height: 91 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(2deg)', height: 66 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(3deg)', height: 78 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(5deg)', height: 60 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(6deg)', height: 86 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(-3deg)', height: 73 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(4deg)', height: 57 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(-1deg)', height: 82 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(2deg)', height: 68 }} />
-            <span className="sign-stick" style={{ transform: 'rotate(-2deg)', height: 94 }} />
-          </div>
-          <div className="sign-tube-body" />
-          <div className="sign-tube-label" aria-hidden="true">灵签</div>
-        </div>
+            <img src={signTubeImg} alt="灵签筒" className="sign-tube-img" draggable={false} />
             <button onClick={draw} disabled={shaking}>{shaking ? '摇签静心…' : '抽取今日灵签'}</button>
             <p className="sign-note">同日同签 · 明日再来</p>
           </motion.div>
