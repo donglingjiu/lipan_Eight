@@ -17,14 +17,7 @@ export default defineConfig(() => ({
   // 1. prevent Vite from obscuring rust errors
     build: {
     chunkSizeWarningLimit: 700,
-    rolldownOptions: {
-      output: {
-        advancedChunks: {
-          groups: [
-            { name: 'lunar', test: /[\\/]node_modules[\\/]lunar-typescript[\\/]/ },
-            { name: 'motion', test: /[\\/]node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/ },
-            { name: 'iztro', test: /[\\/]node_modules[\\/]iztro[\\/]/ },
-          ],
+            ],
         },
       },
     },
