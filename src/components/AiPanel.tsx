@@ -16,7 +16,7 @@ import {
 import { getBaziCache, getZiweiCache, getLiuyaoCache } from '../services/appCache';
 import { addMemory, getMemoryContext, type MemoryEntry } from '../services/memory';
 import { isTauri } from '../services/http';
-import { probeBridge } from '../services/bridge';
+import { probeGateway } from '../services/gateway';
 import KeyWizard from './KeyWizard';
 import type { BaziResult } from '../engines/bazi';
 import type { ZiweiResult } from '../engines/ziwei';
@@ -74,10 +74,10 @@ export default function AiPanel() {
   const cfg = activeId ? getProviderConfig(activeId) : undefined;
   const configured = !!(provider && cfg && (provider.needsKey ? cfg.key : true));
   // P1-E：Web 版且当前服务商明确不支持浏览器直连 → 警示
-    // P1-E+桥：桥扩展在线时，智谱/DeepSeek 等也可直连——红色警告自动消失
-  const [bridgeOnline, setBridgeOnline] = useState(false);
-  useEffect(() => { probeBridge().then(setBridgeOnline); }, [provider?.id]);
-  const webBlocked = !isTauri && provider?.browserOk === false && !bridgeOnline;
+    // P1-E+网关：本地网关在线时，智谱/DeepSeek 等也可直连——红色警告自动消失
+  const [gatewayOnline, setGatewayOnline] = useState(false);
+  useEffect(() => { probeGateway().then(setGatewayOnline); }, [provider?.id]);
+  const webBlocked = !isTauri && provider?.browserOk === false && !gatewayOnline;
 
   const concern = () => ({ category: concernCat, note: concernNote.trim() });
 
