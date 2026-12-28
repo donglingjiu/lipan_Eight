@@ -47,7 +47,7 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
         {PROVIDERS.map((p) => (
           <div key={p.id} className={'kw-card' + (p.id === pid ? ' sel' : '')} onClick={() => setPid(p.id)}>
             <div className="kw-name">{p.name}</div>
-            <div className="kw-hint">{p.needsKey ? '需 Key' : '本机免 Key'}</div>
+            <div className="kw-hint">{p.needsKey ? '需 Key' : '本机免 Key'}{p.browserOk === false ? <span className="kw-badge bad">仅桌面</span> : p.browserOk ? <span className="kw-badge ok">网页可用</span> : null}</div>
           </div>
         ))}
       </div>

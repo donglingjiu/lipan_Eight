@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { checkDailyNotify } from './services/dailyNotify';
 import BaziPanel from './components/BaziPanel';
 import ZiweiPanel from './components/ZiweiPanel';
 import FortunePanel from './components/FortunePanel';
@@ -21,6 +22,8 @@ const TABS: { key: Tab; label: string }[] = [
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('bazi');
+  // P1-B：每日历法通知——启动检查（已开启 && 今日未发 → 推送今日概览）
+  useEffect(() => { checkDailyNotify(); }, []);
   return (
     <div className="app">
       <header className="app-header">

@@ -3,9 +3,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import signTubeImg from '../assets/sign-tube.png';
+import { enableDailyNotify, disableDailyNotify, isDailyNotifyOn, notificationsSupported } from '../services/dailyNotify';
 import { getDailyFortune, getDailySign, todayStr } from '../engines/fortune';
 
 export default function FortunePanel() {
+  // P1-B：每日历法提醒开关
+  const [notifyOn, setNotifyOn] = useState(isDailyNotifyOn());
+  const [notifyMsg, setNotifyMsg] = useState('');
+  const toggleNotify = async () => {
+    if (notifyOn) { disableDailyNotify(); setNotifyOn(false); setNotifyMsg('已关闭每日提醒'); return; }
+    if (!notificationsSupported()) { setNotifyMsg('当前环境不支持系统通知——建议使用浏览器打开或桌面版'); return; }
+    const r = await enableDailyNotify();
+    setNotifyMsg(r.message);
+    if (r.ok) setNotifyOn(true);
+  };
   const [date, setDate] = useState(todayStr());
   const fortune = useMemo(() => getDailyFortune(date), [date]);
   const sign = useMemo(() => getDailySign(date), [date]);
@@ -68,7 +79,11 @@ export default function FortunePanel() {
         <h3>每日一签</h3>
         {!revealed ? (
           <motion.div className="sign-stage" animate={shaking ? { rotate: [0, -4, 4, -3, 3, 0] } : { rotate: 0 }} transition={shaking ? { duration: 0.6 } : {}}>
-            <img src={signTubeImg} alt="灵签筒" className="sign-tube-img" draggable={false} />
+                  <div className="notify-row">
+        <button className="btn" onClick={toggleNotify}>{notifyOn ? '🔔 每日提醒 · 已开启' : '🔕 开启每日提醒'}</button>
+        {notifyMsg && <span className="notify-msg">{notifyMsg}</span>}
+      </div>
+      <img src={signTubeImg} alt="灵签筒" className="sign-tube-img" draggable={false} />
             <button onClick={draw} disabled={shaking}>{shaking ? '摇签静心…' : '抽取今日灵签'}</button>
             <p className="sign-note">同日同签 · 明日再来</p>
           </motion.div>
