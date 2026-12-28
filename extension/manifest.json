@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "历盘 AI 桥",
+  "version": "1.0.0",
+  "description": "历盘 Web 版的本地 AI 直连桥——本机组件，无第三方服务器，仅为你授权的页面提供跨域请求能力",
+  "host_permissions": [
+    "https://open.bigmodel.cn/*",
+    "https://api.deepseek.com/*",
+    "https://openrouter.ai/*",
+    "https://api.siliconflow.cn/*",
+    "http://localhost:11434/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://donglingjiu.github.io/*", "http://localhost:1420/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "background": { "service_worker": "background.js" }
+}

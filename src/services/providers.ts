@@ -15,6 +15,11 @@ export interface Provider {
 }
 
 export const PROVIDERS: Provider[] = [
+  // ↓↓ 全网调研新增：官方 CORS 友好厂商——Web 版零门槛直连（无需任何插件/代理）
+  { id: 'gemini', name: 'Google Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', defaultModel: 'gemini-2.5-flash', models: ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro'], needsKey: true, browserOk: true, keyHint: 'aistudio.google.com 免费获取 Key；官方 CORS 友好，浏览器直连无忧（OpenAI 兼容层）' },
+  { id: 'groq', name: 'Groq（Llama 系·极速）', baseUrl: 'https://api.groq.com/openai/v1', defaultModel: 'llama-3.3-70b-versatile', models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'qwen/qwen3-32b'], needsKey: true, browserOk: true, keyHint: 'console.groq.com 免费额度大、推理速度全网最快；若探活报跨域请改用历盘 AI 桥或桌面版' },
+  { id: 'together', name: 'Together AI（开源聚合）', baseUrl: 'https://api.together.xyz/v1', defaultModel: 'meta-llama/Llama-3.3-70B-Instruct-Turbo', models: ['meta-llama/Llama-3.3-70B-Instruct-Turbo', 'deepseek-ai/DeepSeek-V3', 'Qwen/Qwen2.5-72B-Instruct-Turbo'], needsKey: true, browserOk: true, keyHint: 'api.together.ai 获取 Key；200+ 开源模型；若探活报跨域请改用历盘 AI 桥或桌面版' },
+
   {
     id: 'deepseek',
     name: 'DeepSeek',
