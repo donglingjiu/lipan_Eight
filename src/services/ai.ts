@@ -144,3 +144,11 @@ export function buildLiuyaoPrompt(facts: string, concern?: { category: string; n
     { role: 'user', content: facts },
   ];
 }
+// 白话深度报告 prompt：把专业结构转写成普通人能懂的四节报告（比喻化/去术语/固定 SAFETY_TAIL）
+const PLAIN_KIND: Record<string, string> = { 'bazi': '八字命盘', 'ziwei': '紫微命盘', 'liuyao': '六爻卦象' };
+export function buildPlainReportPrompt(kind: string, facts: string): ChatMessage[] {
+  return [
+    { role: 'system', content: BASE_RULES + '\n\n本轮任务：把下方' + (PLAIN_KIND[kind] || '盘面') + '的专业结构，转写成一份人人能懂的白话报告。硬性要求：\n1. 假设读者完全不懂命理——禁止使用十神、六亲、纳甲、亮度、宫位等术语，实在必须用就在括号里补一句大白话解释；\n2. 大量使用生活化比喻（像太阳、像仓库、像天气预报），每个核心概念配一个；\n3. 固定四节结构：〔这份盘在说什么〕〔你天生的三件事〕〔传统典籍怎么说〕〔写给未来的你的一段话〕；\n4. 每节 3-5 句，总长不超过 800 字；语气亲切但不轻浮，像一个懂传统文化的老朋友在聊天；\n5. 全部使用简体中文。\n6. 报告结尾原样输出这一行：' + SAFETY_TAIL },
+    { role: 'user', content: facts },
+  ];
+}

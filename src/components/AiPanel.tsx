@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { getProvider } from '../services/providers';
 import { getProviderConfig, removeProvider, getActiveProviderId, clearActiveProviderId } from '../services/byok';
-import { streamChat, buildBaziPrompt, buildZiweiPrompt, buildDreamPrompt, buildLiuyaoPrompt, SAFETY_TAIL, type ChatMessage } from '../services/ai';
+import { streamChat, buildBaziPrompt, buildZiweiPrompt, buildDreamPrompt, buildLiuyaoPrompt, buildPlainReportPrompt, SAFETY_TAIL, type ChatMessage } from '../services/ai';
 import { getBaziCache, getZiweiCache, getLiuyaoCache } from '../services/appCache';
 import KeyWizard from './KeyWizard';
 import type { BaziResult } from '../engines/bazi';
@@ -101,6 +101,21 @@ export default function AiPanel() {
               <div className="ai-entry-icon">☯</div>
               <div className="ai-entry-name">六爻解读</div>
               <div className="ai-entry-note">{liuyao ? '基于当前卦象结构' : '请先在六爻起卦页摇卦'}</div>
+            </button>
+            <button className="ai-entry sec" onClick={() => bazi && run(buildPlainReportPrompt('bazi', buildBaziSummary(bazi)))} disabled={!bazi}>
+              <div className="ai-entry-icon">💬</div>
+              <div className="ai-entry-name">四柱白话报告</div>
+              <div className="ai-entry-note">{bazi ? '人人能懂版' : '请先生成盘面'}</div>
+            </button>
+            <button className="ai-entry sec" onClick={() => ziwei && run(buildPlainReportPrompt('ziwei', buildZiweiSummary(ziwei)))} disabled={!ziwei}>
+              <div className="ai-entry-icon">💬</div>
+              <div className="ai-entry-name">紫微白话报告</div>
+              <div className="ai-entry-note">{ziwei ? '人人能懂版' : '请先起盘'}</div>
+            </button>
+            <button className="ai-entry sec" onClick={() => liuyao && run(buildPlainReportPrompt('liuyao', buildLiuyaoSummary(liuyao)))} disabled={!liuyao}>
+              <div className="ai-entry-icon">💬</div>
+              <div className="ai-entry-name">六爻白话报告</div>
+              <div className="ai-entry-note">{liuyao ? '人人能懂版' : '请先摇卦'}</div>
             </button>
           </div>
           <div className="ai-dream">

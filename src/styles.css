@@ -427,3 +427,8 @@ button:hover { filter: brightness(1.1); }
 .liuyao-bian { color: var(--c-muted); font-size: 13px; }
 .liuyao-ci { color: var(--c-muted); font-size: 13px; line-height: 1.7; margin: var(--sp-2) 0 0; }
 .liuyao-hint { color: var(--c-muted); font-size: 13px; }
+/* AI 白话报告次级卡 */
+.ai-entry.sec { background: rgba(212,175,55,.05); }
+.ai-entry.sec .ai-entry-icon { font-size: 18px; }
+.ai-entry.sec .ai-entry-name { font-size: 14px; }
+.ai-entry.sec:disabled { opacity: .45; }
