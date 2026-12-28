@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# lipan-gateway.py —— 历盘本地网关 v1.0
-# 哲学（DocTool 同源）：AI 请求在本机完成转发，key 不过任何第三方服务器
+# lipan-gateway.py —— 历盘本地网关 v1.1
+# 哲学（DocTool / tongluren 同源）：AI 请求在本机完成转发，key 不过任何第三方服务器
 # 作用：Web 版直连 AI 服务商被浏览器 CORS 拦截时，经本网关中转（服务器对服务器无 CORS）
 # 零依赖：仅 Python 标准库 —— python lipan-gateway.py 即跑
 # 安全：仅监听 127.0.0.1；白名单域转发（非开放代理）；SSE 流式逐块透传
@@ -10,7 +10,7 @@ import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 17821
-VERSION = 'v1.0'
+VERSION = 'v1.1'
 
 # 转发白名单：host -> 上游 base（历盘 providers 全集）
 HOSTS = {
@@ -26,6 +26,17 @@ HOSTS = {
 }
 
 PASS_HEADERS = ('Authorization', 'Content-Type', 'Accept')
+
+INDEX_HTML = """<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>历盘本地网关</title></head>
+<body style="font-family:Consolas,monospace;max-width:640px;margin:48px auto;padding:0 24px;background:#0f172a;color:#e2e8f0">
+<h2 style="color:#7dd3fc">历盘本地网关 v{version}</h2>
+<p>监听 127.0.0.1:{port}（仅本机） · 白名单 {hosts} 个 AI 服务商域 · key 不过第三方</p>
+<p>健康检查：<a href="/health" style="color:#7dd3fc">/health</a> ·
+转发端点：<code>POST /p/&lt;host&gt;/&lt;path&gt;</code></p>
+<p>保持本服务运行，历盘 Web 版即可直连智谱 / DeepSeek 等 AI 服务商（原生流式）。</p>
+<p style="color:#64748b">停止：在终端窗口按 Ctrl+C</p>
+</body></html>"""
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.0'   # 连接关闭界定响应体，免手动 chunked
@@ -48,6 +59,19 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self._cors()
             self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        elif self.path == '/favicon.ico':
+            self.send_response(204)   # 抑制浏览器图标请求的 404 噪音
+            self._cors()
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+        elif self.path in ('/', '/index.html'):
+            body = (INDEX_HTML.format(version=VERSION, port=PORT, hosts=len(HOSTS))).encode()
+            self.send_response(200)
+            self._cors()
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
             self.end_headers()
             self.wfile.write(body)
