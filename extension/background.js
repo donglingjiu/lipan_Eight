@@ -1,4 +1,6 @@
-// 历盘 AI 桥 · background v1.1（+全链路诊断日志）
+// 历盘 AI 桥 · background v1.2
+// 主通道：DNR 网络层放行 CORS（页面直连，不经过本文件）
+// 兜底通道：port 转发（页面直连仍失败时）+ keepalive 心跳防 SW 休眠
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name !== 'lipan-bridge') return;
   console.log('[历盘桥][SW] port 已连接');
@@ -6,6 +8,7 @@ chrome.runtime.onConnect.addListener((port) => {
     console.log('[历盘桥][SW] 收到:', msg.type, msg.id);
     if (msg.type === 'ping') { port.postMessage({ id: msg.id, type: 'pong' }); return; }
     if (msg.type !== 'fetch') return;
+    const tick = setInterval(() => { try { port.postMessage({ id: msg.id, type: 'tick' }); } catch (e) {} }, 5000);
     try {
       const init = msg.init || {};
       const resp = await fetch(msg.url, {
@@ -28,6 +31,8 @@ chrome.runtime.onConnect.addListener((port) => {
     } catch (e) {
       console.error('[历盘桥][SW] 错误:', e);
       port.postMessage({ id: msg.id, type: 'error', message: String((e && e.message) || e) });
+    } finally {
+      clearInterval(tick);
     }
   });
 });
