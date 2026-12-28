@@ -1,10 +1,15 @@
 // 服务层：AI 流式调用 + Grounding 提示词（典籍结构解读）
 // 合规设计：系统提示强制"只用数据中的信息、禁断语、禁现实建议"，输出固定合规尾注
+// P1-C②：全部 build 函数支持 memory 注入（命理记忆档案 → 越来越懂你）
+// P1-A：三流派会诊——同一盘面三种人格并行解读，风格差异由温度参数制造
 import type { Provider } from './providers';
 import { doFetch } from './http';
 import type { BaziResult } from '../engines/bazi';
 
-export interface ChatMessage { role: 'system' | 'user' | 'assistant'; content: string }
+export interface ChatMessage {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}
 
 export const SAFETY_TAIL = '※ 以上为文化研究与娱乐参考，不构成任何现实决策依据。';
 
@@ -19,8 +24,13 @@ const BASE_RULES = [
   '6. 若用户提供了占事背景，解读应围绕该事项的典籍视角展开，但同样只描述结构、不做预判。',
 ].join('\n');
 
+// 记忆注入：把命理记忆上下文拼进 system（空记忆时保持原样）
+function withMemory(rules: string, memory?: string): string {
+  return memory ? rules + '\n\n' + memory : rules;
+}
+
 // —— 四柱解读：注入 calcBazi 结构（grounding）——
-export function buildBaziPrompt(r: BaziResult, concern?: { category: string; note: string }): ChatMessage[] {
+export function buildBaziPrompt(r: BaziResult, concern?: { category: string; note: string }, memory?: string): ChatMessage[] {
   const facts = {
     四柱: r.pillars.map((p) => ({
       柱: p.label,
@@ -37,39 +47,140 @@ export function buildBaziPrompt(r: BaziResult, concern?: { category: string; not
     空亡: r.xunKong,
   };
   return [
-    { role: 'system', content: BASE_RULES },
+    { role: 'system', content: withMemory(BASE_RULES, memory) },
     {
       role: 'user',
       content:
-        '用户数据（四柱排盘结构，纯本地计算）：\n' + JSON.stringify(facts, null, 1) + (concern ? '\n\n占事背景：所问「' + concern.category + '」' + (concern.note ? '。补充说明：' + concern.note : '') : '') +
+        '用户数据（四柱排盘结构，纯本地计算）：\n' +
+        JSON.stringify(facts, null, 1) +
+        (concern ? '\n\n占事背景：所问「' + concern.category + '」' + (concern.note ? '。补充说明：' + concern.note : '') : '') +
         '\n\n请输出解读，包含：一、日主与月令季候（日干在月支季节的旺衰雏形）；二、五行分布与流通观感；三、十神结构素描（以日主为中心的天干十神关系）；四、纳音与藏干里的一两个文化趣点。只描述结构与典籍视角，不做预测。',
     },
   ];
 }
 
 // —— 紫微解读：面板传入已渲染的宫位摘要（grounding）——
-export function buildZiweiPrompt(summary: string, concern?: { category: string; note: string }): ChatMessage[] {
+export function buildZiweiPrompt(summary: string, concern?: { category: string; note: string }, memory?: string): ChatMessage[] {
   return [
-    { role: 'system', content: BASE_RULES },
+    { role: 'system', content: withMemory(BASE_RULES, memory) },
     {
       role: 'user',
-      content: '用户数据（紫微命盘结构摘要，纯本地计算）：\n' + summary.slice(0, 3000) + (concern ? '\n\n占事背景：所问「' + concern.category + '」' + (concern.note ? '。补充说明：' + concern.note : '') : '') +
+      content:
+        '用户数据（紫微命盘结构摘要，纯本地计算）：\n' +
+        summary.slice(0, 3000) +
+        (concern ? '\n\n占事背景：所问「' + concern.category + '」' + (concern.note ? '。补充说明：' + concern.note : '') : '') +
         '\n\n请输出解读，包含：一、命宫主星气质素描；二、三方四正的星曜搭配观感；三、四化飞星的一条文化注脚；四、一两个宫位趣点。只描述结构与典籍视角，不做预测。',
     },
   ];
 }
 
 // —— 解梦：传统意象典籍 + 现代心理象征，双视角并列——
-export function buildDreamPrompt(dream: string): ChatMessage[] {
+export function buildDreamPrompt(dream: string, memory?: string): ChatMessage[] {
   return [
     {
       role: 'system',
-      content: BASE_RULES + '\n本条为"解梦"场景：视角限定为传统解梦典籍的意象传统与现代心理学的象征视角（如荣格原型），两条线索并列呈现，不做吉凶断言。',
+      content: withMemory(
+        BASE_RULES +
+          '\n本条为"解梦"场景：视角限定为传统解梦典籍的意象传统与现代心理学的象征视角（如荣格原型），两条线索并列呈现，不做吉凶断言。',
+        memory,
+      ),
     },
     {
       role: 'user',
-      content: '梦境描述：\n' + dream.slice(0, 1200) +
+      content:
+        '梦境描述：\n' +
+        dream.slice(0, 1200) +
         '\n\n请输出：一、梦中意象枚举（物件/人物/场景各列2-3个）；二、传统解梦典籍对这些意象的常见记载（标注"传统记载"）；三、现代心理学象征视角（标注"心理视角"）；四、一句收束的开放性提问（帮助做梦者自我觉察）。',
+    },
+  ];
+}
+
+// —— 六爻解卦 prompt：grounding=卦象装卦结构；只述典籍框架下的结构关系，不预判吉凶——
+export function buildLiuyaoPrompt(facts: string, concern?: { category: string; note?: string } | null, memory?: string): ChatMessage[] {
+  const extra = concern && (concern.category || concern.note)
+    ? '\n\n求测背景：' + (concern.category || '') + (concern.note ? '——' + concern.note : '') + '。解读请紧扣此背景。'
+    : '';
+  return [
+    {
+      role: 'system',
+      content:
+        withMemory(BASE_RULES, memory) +
+        '\n\n本轮任务：六爻卦象解读。要求：1. 只使用下方卦象素材中的信息（卦名/卦辞/六亲/世应/六神/动爻/用神），不虚构任何爻位内容；2. 结构分四节：〔卦象速览〕〔传统卦辞的典籍视角〕〔爻位结构看点（世应关系、用神所处、动爻变化）〕〔一条开放性提问〕；3. 只描述典籍框架下的结构关系，不预判吉凶、不给现实建议；4. 短段落与小标题，总长不超过 600 字。' +
+        extra,
+    },
+    { role: 'user', content: facts },
+  ];
+}
+
+// 白话深度报告 prompt：把专业结构转写成普通人能懂的四节报告（比喻化/去术语/固定 SAFETY_TAIL）
+const PLAIN_KIND: Record<string, string> = { bazi: '八字命盘', ziwei: '紫微命盘', liuyao: '六爻卦象' };
+
+export function buildPlainReportPrompt(kind: string, facts: string, memory?: string): ChatMessage[] {
+  return [
+    {
+      role: 'system',
+      content: withMemory(
+        BASE_RULES +
+          '\n\n本轮任务：把下方' +
+          (PLAIN_KIND[kind] || '盘面') +
+          '的专业结构，转写成一份人人能懂的白话报告。硬性要求：\n1. 假设读者完全不懂命理——禁止使用十神、六亲、纳甲、亮度、宫位等术语，实在必须用就在括号里补一句大白话解释；\n2. 大量使用生活化比喻（像太阳、像仓库、像天气预报），每个核心概念配一个；\n3. 固定四节结构：〔这份盘在说什么〕〔你天生的三件事〕〔传统典籍怎么说〕〔写给未来的你的一段话〕；\n4. 每节 3-5 句，总长不超过 800 字；语气亲切但不轻浮，像一个懂传统文化的老朋友在聊天；\n5. 全部使用简体中文。\n6. 报告结尾原样输出这一行：' +
+          SAFETY_TAIL,
+        memory,
+      ),
+    },
+    { role: 'user', content: facts },
+  ];
+}
+
+// —— P1-A 三流派会诊：同一盘面三人格并行解读（AI不可控性的可控化运用）——
+// 风格差异由 temperature 参数制造，事实约束由硬规则保证
+export interface ConsultStyle {
+  id: string;
+  name: string;
+  temperature: number;
+  persona: string;
+}
+
+export const CONSULT_STYLES: ConsultStyle[] = [
+  {
+    id: 'classic',
+    name: '典籍考据派',
+    temperature: 0.4,
+    persona: '以《渊海子平》《滴天髓》《三命通会》等典籍原文视角看盘，讲到结构必提典籍依据；用语书面、严谨、克制。',
+  },
+  {
+    id: 'folk',
+    name: '民间实战派',
+    temperature: 0.9,
+    persona: '像一位看了几十年盘的老师傅，口语化、直接、爱打比方，但只讲盘上有什么；接地气、生动。',
+  },
+  {
+    id: 'modern',
+    name: '现代心理派',
+    temperature: 1.1,
+    persona: '用现代心理学语言转译传统结构（气质倾向、认知风格），温和、不说教、去神秘化。',
+  },
+];
+
+export function buildConsultationPrompt(style: ConsultStyle, facts: string, memory?: string): ChatMessage[] {
+  const sys = [
+    '你是"历盘"应用"三流派会诊"中的' + style.name + '。' + style.persona,
+    '',
+    '硬性要求（凌驾于流派风格之上）：',
+    '1. 只使用"用户数据"中出现的信息，绝不虚构盘面不存在的干支、星曜、宫位。',
+    '2. 禁止吉凶祸福等断语；不说"必、定、将"等预判词。',
+    '3. 禁止医疗、投资、法律、婚姻等任何现实决策建议；不制造焦虑。',
+    '4. 简体中文，两段以内，总长不超过 300 字。',
+    '5. 结尾必须原样输出一行：' + SAFETY_TAIL,
+  ].join('\n');
+  return [
+    { role: 'system', content: withMemory(sys, memory) },
+    {
+      role: 'user',
+      content:
+        '用户数据（四柱排盘结构，纯本地计算）：\n' +
+        facts +
+        '\n\n请以' + style.name + '的风格输出会诊观点：一、对盘面核心结构的最强印象；二、一条本流派独到的观察视角。',
     },
   ];
 }
@@ -83,12 +194,13 @@ export interface StreamOptions {
   messages: ChatMessage[];
   onDelta: (chunk: string) => void;
   signal?: AbortSignal;
+  temperature?: number; // P1-A：流派温度差异化，默认 0.8
 }
+
 export async function streamChat(opts: StreamOptions): Promise<string> {
   const base = (opts.baseUrl || opts.provider.baseUrl).replace(/\/$/, '');
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (opts.provider.needsKey && opts.apiKey) headers['Authorization'] = 'Bearer ' + opts.apiKey;
-
   const res = await doFetch(base + '/chat/completions', {
     method: 'POST',
     headers,
@@ -97,14 +209,13 @@ export async function streamChat(opts: StreamOptions): Promise<string> {
       model: opts.model,
       messages: opts.messages,
       stream: true,
-      temperature: 0.8,
+      temperature: opts.temperature ?? 0.8,
     }),
   });
   if (!res.ok || !res.body) {
     const t = await res.text().catch(() => '');
     throw new Error('HTTP ' + res.status + (t ? '：' + t.slice(0, 200) : ''));
   }
-
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buf = '';
@@ -133,22 +244,4 @@ export async function streamChat(opts: StreamOptions): Promise<string> {
     }
   }
   return full;
-}
-// 六爻解卦 prompt：grounding=卦象装卦结构；只述典籍框架下的结构关系，不预判吉凶
-export function buildLiuyaoPrompt(facts: string, concern?: { category: string; note?: string } | null): ChatMessage[] {
-  const extra = concern && (concern.category || concern.note)
-    ? '\n\n求测背景：' + (concern.category || '') + (concern.note ? '——' + concern.note : '') + '。解读请紧扣此背景。'
-    : '';
-  return [
-    { role: 'system', content: BASE_RULES + '\n\n本轮任务：六爻卦象解读。要求：1. 只使用下方卦象素材中的信息（卦名/卦辞/六亲/世应/六神/动爻/用神），不虚构任何爻位内容；2. 结构分四节：〔卦象速览〕〔传统卦辞的典籍视角〕〔爻位结构看点（世应关系、用神所处、动爻变化）〕〔一条开放性提问〕；3. 只描述典籍框架下的结构关系，不预判吉凶、不给现实建议；4. 短段落与小标题，总长不超过 600 字。' + extra },
-    { role: 'user', content: facts },
-  ];
-}
-// 白话深度报告 prompt：把专业结构转写成普通人能懂的四节报告（比喻化/去术语/固定 SAFETY_TAIL）
-const PLAIN_KIND: Record<string, string> = { 'bazi': '八字命盘', 'ziwei': '紫微命盘', 'liuyao': '六爻卦象' };
-export function buildPlainReportPrompt(kind: string, facts: string): ChatMessage[] {
-  return [
-    { role: 'system', content: BASE_RULES + '\n\n本轮任务：把下方' + (PLAIN_KIND[kind] || '盘面') + '的专业结构，转写成一份人人能懂的白话报告。硬性要求：\n1. 假设读者完全不懂命理——禁止使用十神、六亲、纳甲、亮度、宫位等术语，实在必须用就在括号里补一句大白话解释；\n2. 大量使用生活化比喻（像太阳、像仓库、像天气预报），每个核心概念配一个；\n3. 固定四节结构：〔这份盘在说什么〕〔你天生的三件事〕〔传统典籍怎么说〕〔写给未来的你的一段话〕；\n4. 每节 3-5 句，总长不超过 800 字；语气亲切但不轻浮，像一个懂传统文化的老朋友在聊天；\n5. 全部使用简体中文。\n6. 报告结尾原样输出这一行：' + SAFETY_TAIL },
-    { role: 'user', content: facts },
-  ];
 }

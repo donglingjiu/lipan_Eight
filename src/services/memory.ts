@@ -8,6 +8,9 @@ export interface MemoryEntry {
   note?: string;     // 占事补充说明（截断存 60 字）
 }
 
+// 写入参数：ts 由 addMemory 内部统一打时间戳，调用方无需提供
+export type MemoryInput = Omit<MemoryEntry, 'ts'>;
+
 const KEY = 'lipan.memory';
 const MAX = 200;
 
@@ -19,7 +22,7 @@ export function listMemory(): MemoryEntry[] {
   }
 }
 
-export function addMemory(e: MemoryEntry): void {
+export function addMemory(e: MemoryInput): void {
   try {
     const list = listMemory();
     list.push({ ...e, ts: Date.now(), note: e.note ? e.note.slice(0, 60) : undefined });

@@ -1,5 +1,6 @@
 // 服务层：BYOK 服务商模板（BYOK = Bring Your Own Key）
 // 合规底线：本项目不内置任何 Key、不代理任何请求、不收集任何数据——Key 与请求都发生在用户本机
+// P1-E：browserOk 标注——Web 版（GitHub Pages）据此过滤/警示不支持浏览器直连的服务商
 import { doFetch } from './http';
 
 export interface Provider {
@@ -10,6 +11,7 @@ export interface Provider {
   models: string[];
   keyHint: string;
   needsKey: boolean;
+  browserOk?: boolean; // 是否支持浏览器直连（CORS）；false=实测不支持；未标注=未知，以探活实测为准
 }
 
 export const PROVIDERS: Provider[] = [
@@ -30,6 +32,7 @@ export const PROVIDERS: Provider[] = [
     models: ['openrouter/auto', 'google/gemini-2.5-flash', 'deepseek/deepseek-chat'],
     keyHint: 'openrouter.ai/keys 创建；免费模型随时更新，可自行填写任意模型名',
     needsKey: true,
+    browserOk: true,
   },
   {
     id: 'zhipu',
@@ -37,8 +40,9 @@ export const PROVIDERS: Provider[] = [
     baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
     defaultModel: 'glm-4-flash',
     models: ['glm-4-flash', 'glm-4-plus'],
-    keyHint: 'open.bigmodel.cn → API Keys；glm-4-flash 为免费档',
+    keyHint: 'open.bigmodel.cn → API Keys；glm-4-flash 为免费档（⚠️ 不支持网页直连，建议桌面版使用）',
     needsKey: true,
+    browserOk: false,
   },
   {
     id: 'siliconflow',
@@ -48,6 +52,7 @@ export const PROVIDERS: Provider[] = [
     models: ['Qwen/Qwen2.5-7B-Instruct', 'deepseek-ai/DeepSeek-V3'],
     keyHint: 'cloud.siliconflow.cn → API 密钥；含免费档模型',
     needsKey: true,
+    browserOk: true,
   },
   {
     id: 'ollama',
@@ -57,6 +62,7 @@ export const PROVIDERS: Provider[] = [
     models: ['qwen2.5:7b', 'llama3.1:8b'],
     keyHint: '本机运行无需 Key；先 ollama serve，并设置 OLLAMA_ORIGINS=* 允许页面跨域',
     needsKey: false,
+    browserOk: true,
   },
 ];
 

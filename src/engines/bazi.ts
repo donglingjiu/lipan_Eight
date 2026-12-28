@@ -1,6 +1,7 @@
 // 引擎层：四柱排盘（纯本地计算，不联网，不出数据）
 // 输出定位：传统历法干支结构 + 典籍标注，不做任何预测结论
 // P0-1：修复农历闰月排盘错误；新增可选 minute / longitude（真太阳时），向后兼容
+// P0-2：启用真太阳时时在结果中携带 trueSolarNote 供 UI 展示
 import { Solar, Lunar } from 'lunar-typescript';
 import { toTrueSolarTime } from '../services/calendar';
 
@@ -26,6 +27,7 @@ export interface BaziResult {
   xunKong: string;
   pillars: Pillar[];
   wuXingCount: Record<string, number>;
+  trueSolarNote?: string;  // 真太阳时修正说明（未启用则无此字段）
 }
 
 const GANS = '甲乙丙丁戊己庚辛壬癸';
@@ -125,9 +127,16 @@ export function calcBaziByCal(
     sm = ls.getMonth();
     sd = ls.getDay();
   }
-  const eff =
+  // 真太阳时可选启用；启用时把修正说明带回 UI 展示
+  const trueSolar =
     typeof opts?.longitude === 'number'
       ? toTrueSolarTime({ year: sy, month: sm, day: sd, hour, minute }, opts.longitude)
-      : { year: sy, month: sm, day: sd, hour, minute };
-  return calcBazi(eff.year, eff.month, eff.day, eff.hour, eff.minute);
+      : undefined;
+  const eff = trueSolar ?? { year: sy, month: sm, day: sd, hour, minute };
+  const r = calcBazi(eff.year, eff.month, eff.day, eff.hour, eff.minute);
+  if (trueSolar) {
+    const sign = trueSolar.offsetMinutes >= 0 ? '+' : '';
+    r.trueSolarNote = sign + trueSolar.offsetMinutes + ' 分钟（东经 ' + (opts?.longitude ?? '') + '°）';
+  }
+  return r;
 }

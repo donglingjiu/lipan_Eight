@@ -1,8 +1,21 @@
 import { useState, useRef } from 'react';
 import { getProvider } from '../services/providers';
 import { getProviderConfig, removeProvider, getActiveProviderId, clearActiveProviderId } from '../services/byok';
-import { streamChat, buildBaziPrompt, buildZiweiPrompt, buildDreamPrompt, buildLiuyaoPrompt, buildPlainReportPrompt, SAFETY_TAIL, type ChatMessage } from '../services/ai';
+import {
+  streamChat,
+  buildBaziPrompt,
+  buildZiweiPrompt,
+  buildDreamPrompt,
+  buildLiuyaoPrompt,
+  buildPlainReportPrompt,
+  buildConsultationPrompt,
+  CONSULT_STYLES,
+  SAFETY_TAIL,
+  type ChatMessage,
+} from '../services/ai';
 import { getBaziCache, getZiweiCache, getLiuyaoCache } from '../services/appCache';
+import { addMemory, getMemoryContext, type MemoryEntry } from '../services/memory';
+import { isTauri } from '../services/http';
 import KeyWizard from './KeyWizard';
 import type { BaziResult } from '../engines/bazi';
 import type { ZiweiResult } from '../engines/ziwei';
@@ -19,26 +32,22 @@ function buildZiweiSummary(r: ZiweiResult): string {
   return lines.join('\n');
 }
 
-// 四柱结构摘要（grounding 素材）：供"四柱白话报告"使用
+// 四柱结构摘要（grounding 素材）：供"四柱白话报告"与会诊使用
 function buildBaziSummary(r: BaziResult): string {
   const fmt = (v: unknown): string => (Array.isArray(v) ? v.join('/') : String(v ?? ''));
   const lines: string[] = [];
   for (const p of r.pillars) {
     lines.push(
-      fmt(p.label) + ' ' + fmt(p.ganzhi) +
-      '（纳音' + fmt(p.nayin) +
-      '；天干十神' + fmt(p.shiShenGan) +
-      '；藏干' + fmt(p.cangGan) +
-      '，藏干十神' + fmt(p.shiShenZhi) + '）'
+      fmt(p.label) + ' ' + fmt(p.ganzhi) + '（纳音' + fmt(p.nayin) + '；天干十神' + fmt(p.shiShenGan) + '；藏干' + fmt(p.cangGan) + '，藏干十神' + fmt(p.shiShenZhi) + '）'
     );
   }
   const wx = Object.entries(r.wuXingCount as Record<string, unknown>)
     .map(([k, v]) => k + ' ' + fmt(v)).join('，');
   lines.push('五行计数：' + wx);
-  lines.push('节气：' + fmt(r.jieQi) + '；生肖：' + fmt(r.shengXiao) +
-    '；胎元：' + fmt(r.taiYuan) + '；空亡：' + fmt(r.xunKong));
+  lines.push('节气：' + fmt(r.jieQi) + '；生肖：' + fmt(r.shengXiao) + '；胎元：' + fmt(r.taiYuan) + '；空亡：' + fmt(r.xunKong));
   return lines.join('\n');
 }
+
 const CONCERNS = ['事业', '情感', '财运', '健康', '学业', '人际', '其他'];
 
 export default function AiPanel() {
@@ -54,24 +63,95 @@ export default function AiPanel() {
   const [streaming, setStreaming] = useState(false);
   const [err, setErr] = useState('');
   const abortRef = useRef<AbortController | null>(null);
+  // P1-A：三流派会诊状态组（并行三流）
+  const [consultRunning, setConsultRunning] = useState(false);
+  const [consultOut, setConsultOut] = useState<string[]>(['', '', '']);
+  const [consultErr, setConsultErr] = useState('');
+  const consultAbortRef = useRef<AbortController | null>(null);
+
   const provider = activeId ? getProvider(activeId) : undefined;
   const cfg = activeId ? getProviderConfig(activeId) : undefined;
   const configured = !!(provider && cfg && (provider.needsKey ? cfg.key : true));
+  // P1-E：Web 版且当前服务商明确不支持浏览器直连 → 警示
+  const webBlocked = !isTauri && provider?.browserOk === false;
+
   const concern = () => ({ category: concernCat, note: concernNote.trim() });
-  const refresh = () => { setActiveId(getActiveProviderId()); setBazi(getBaziCache()); setZiwei(getZiweiCache()); setLiuyao(getLiuyaoCache()); setShowWizard(false); };
-  const run = async (messages: ChatMessage[]) => {
+
+  const refresh = () => {
+    setActiveId(getActiveProviderId());
+    setBazi(getBaziCache());
+    setZiwei(getZiweiCache());
+    setLiuyao(getLiuyaoCache());
+    setShowWizard(false);
+  };
+
+  // P1-C②：run 带 kind——成功后自动写入命理记忆档案（越来越懂你）
+  const run = async (kind: MemoryEntry['kind'] | null, messages: ChatMessage[]) => {
     if (!provider || !cfg) return;
-    setErr(''); setOutput(''); setStreaming(true);
-    const ctrl = new AbortController(); abortRef.current = ctrl;
+    setErr('');
+    setOutput('');
+    setStreaming(true);
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
     try {
       await streamChat({ provider, apiKey: cfg.key, model: cfg.model, baseUrl: cfg.baseUrl, messages, onDelta: (d) => setOutput((o) => o + d), signal: ctrl.signal });
+      if (kind) {
+        addMemory({
+          kind,
+          concern: kind === 'dream' ? '' : concernCat,
+          note: kind === 'dream' ? dream.trim().slice(0, 60) || undefined : concernNote.trim() || undefined,
+        });
+      }
     } catch (e) {
       const er = e as Error;
       if (er.name === 'AbortError') setOutput((o) => o + '\n\n〔已停止〕');
       else setErr(er.message === 'Failed to fetch' ? '无法连接——可能被浏览器跨域策略（CORS）拦截：该服务商不支持网页直连。建议使用桌面版（免跨域限制），或更换 OpenRouter / 硅基流动 / Ollama 本机' : er.message);
-    } finally { setStreaming(false); abortRef.current = null; }
+    } finally {
+      setStreaming(false);
+      abortRef.current = null;
+    }
   };
+
   const stop = () => abortRef.current?.abort();
+
+  // P1-A：三流派会诊——同一盘面三种人格并行流式
+  const startConsultation = () => {
+    if (!provider || !cfg || !bazi || consultRunning) return;
+    const facts = buildBaziSummary(bazi);
+    const mem = getMemoryContext();
+    setConsultErr('');
+    setConsultOut(['', '', '']);
+    setConsultRunning(true);
+    const ctrl = new AbortController();
+    consultAbortRef.current = ctrl;
+    (async () => {
+      try {
+        await Promise.all(
+          CONSULT_STYLES.map((s, i) =>
+            streamChat({
+              provider: provider!,
+              apiKey: cfg!.key,
+              model: cfg!.model,
+              baseUrl: cfg!.baseUrl,
+              messages: buildConsultationPrompt(s, facts, mem),
+              temperature: s.temperature,
+              signal: ctrl.signal,
+              onDelta: (d) => setConsultOut((o) => { const n = [...o]; n[i] += d; return n; }),
+            })
+          )
+        );
+        addMemory({ kind: 'bazi', concern: concernCat, note: concernNote.trim() || undefined });
+      } catch (e) {
+        const er = e as Error;
+        if (er.name === 'AbortError') setConsultOut((o) => o.map((s) => s + '\n\n〔已停止〕'));
+        else setConsultErr(er.message === 'Failed to fetch' ? '无法连接——可能被浏览器跨域策略（CORS）拦截：该服务商不支持网页直连。建议使用桌面版，或更换 OpenRouter / 硅基流动 / Ollama 本机' : er.message);
+      } finally {
+        setConsultRunning(false);
+        consultAbortRef.current = null;
+      }
+    })();
+  };
+
   return (
     <div className="ai-panel">
       {showWizard ? (
@@ -79,7 +159,11 @@ export default function AiPanel() {
       ) : !configured ? (
         <div className="ai-status-card">
           <div className="ai-status-title">尚未配置 AI 服务商</div>
-          <div className="ai-status-sub">本项目不内置任何 Key——配置只保存在你的设备上。<br />支持 DeepSeek / OpenRouter / 智谱 GLM / 硅基流动 / Ollama 本机。</div>
+          <div className="ai-status-sub">
+            本项目不内置任何 Key——配置只保存在你的设备上。<br />
+            支持 DeepSeek / OpenRouter / 智谱 GLM / 硅基流动 / Ollama 本机。
+            {!isTauri && <><br />Web 版建议选择支持浏览器直连的服务商（OpenRouter / 硅基流动 / Ollama）。</>}
+          </div>
           <div className="ai-status-actions">
             <button className="ai-btn" onClick={() => setShowWizard(true)}>配置服务商</button>
           </div>
@@ -92,6 +176,11 @@ export default function AiPanel() {
             <button className="ai-btn ghost" onClick={() => setShowWizard(true)}>更换</button>
             <button className="ai-btn ghost" onClick={() => { if (activeId) { removeProvider(activeId); clearActiveProviderId(); setActiveId(null); setOutput(''); setErr(''); } }}>清除</button>
           </div>
+          {webBlocked && (
+            <div className="ai-cors-warn">
+              ⚠️ Web 版提示：{provider!.name} 不支持浏览器直连（CORS 限制）。请改用 OpenRouter / 硅基流动 / Ollama 本机，或使用桌面版（免跨域限制）。
+            </div>
+          )}
         </div>
       )}
       {configured && !streaming && (
@@ -104,45 +193,53 @@ export default function AiPanel() {
               </select>
               <textarea value={concernNote} placeholder="例如：今年想换工作，纠结要不要接受外地的 offer……（不填则只做结构解读）" onChange={(e) => setConcernNote(e.target.value)} />
             </div>
-            <div className="kw-hint">补充后，解读会围绕该事项的典籍视角展开（仍只描述结构、不做预判）。</div>
+            <div className="kw-hint">补充后，解读会围绕该事项的典籍视角展开（仍只描述结构、不做预判）；你的关注点会被本地记忆记下，解读会越来越懂你。</div>
           </div>
           <div className="ai-entries">
-            <button className="ai-entry" onClick={() => bazi && run(buildBaziPrompt(bazi, concern()))} disabled={!bazi}>
+            <button className="ai-entry" onClick={() => bazi && run('bazi', buildBaziPrompt(bazi, concern(), getMemoryContext()))} disabled={!bazi}>
               <div className="ai-entry-icon">☰</div>
               <div className="ai-entry-name">四柱解读</div>
               <div className="ai-entry-note">{bazi ? '基于当前盘面结构' : '请先在四柱排盘页生成盘面'}</div>
             </button>
-            <button className="ai-entry" onClick={() => ziwei && run(buildZiweiPrompt(buildZiweiSummary(ziwei), concern()))} disabled={!ziwei}>
+            <button className="ai-entry" onClick={() => ziwei && run('ziwei', buildZiweiPrompt(buildZiweiSummary(ziwei), concern(), getMemoryContext()))} disabled={!ziwei}>
               <div className="ai-entry-icon">✦</div>
               <div className="ai-entry-name">紫微解读</div>
               <div className="ai-entry-note">{ziwei ? '基于当前命盘结构' : '请先在紫微命盘页起盘'}</div>
             </button>
-            <button className="ai-entry" onClick={() => liuyao && run(buildLiuyaoPrompt(buildLiuyaoSummary(liuyao), concern()))} disabled={!liuyao}>
+            <button className="ai-entry" onClick={() => liuyao && run('liuyao', buildLiuyaoPrompt(buildLiuyaoSummary(liuyao), concern(), getMemoryContext()))} disabled={!liuyao}>
               <div className="ai-entry-icon">☯</div>
               <div className="ai-entry-name">六爻解读</div>
               <div className="ai-entry-note">{liuyao ? '基于当前卦象结构' : '请先在六爻起卦页摇卦'}</div>
             </button>
-            <button className="ai-entry sec" onClick={() => bazi && run(buildPlainReportPrompt('bazi', buildBaziSummary(bazi)))} disabled={!bazi}>
+            <button className="ai-entry sec" onClick={() => bazi && run('plain', buildPlainReportPrompt('bazi', buildBaziSummary(bazi), getMemoryContext()))} disabled={!bazi}>
               <div className="ai-entry-icon">💬</div>
               <div className="ai-entry-name">四柱白话报告</div>
               <div className="ai-entry-note">{bazi ? '人人能懂版' : '请先生成盘面'}</div>
             </button>
-            <button className="ai-entry sec" onClick={() => ziwei && run(buildPlainReportPrompt('ziwei', buildZiweiSummary(ziwei)))} disabled={!ziwei}>
+            <button className="ai-entry sec" onClick={() => ziwei && run('plain', buildPlainReportPrompt('ziwei', buildZiweiSummary(ziwei), getMemoryContext()))} disabled={!ziwei}>
               <div className="ai-entry-icon">💬</div>
               <div className="ai-entry-name">紫微白话报告</div>
               <div className="ai-entry-note">{ziwei ? '人人能懂版' : '请先起盘'}</div>
             </button>
-            <button className="ai-entry sec" onClick={() => liuyao && run(buildPlainReportPrompt('liuyao', buildLiuyaoSummary(liuyao)))} disabled={!liuyao}>
+            <button className="ai-entry sec" onClick={() => liuyao && run('plain', buildPlainReportPrompt('liuyao', buildLiuyaoSummary(liuyao), getMemoryContext()))} disabled={!liuyao}>
               <div className="ai-entry-icon">💬</div>
               <div className="ai-entry-name">六爻白话报告</div>
               <div className="ai-entry-note">{liuyao ? '人人能懂版' : '请先摇卦'}</div>
             </button>
           </div>
+          <div className="ai-consult-entry">
+            <button className="ai-btn" onClick={startConsultation} disabled={!bazi || consultRunning}>⚖ 三流派会诊 · 同盘三视角</button>
+            <div className="kw-hint">
+              {bazi
+                ? '典籍考据派 / 民间实战派 / 现代心理派 并行解读同一盘面——三个说法对照看，意外由差异制造。'
+                : '请先在四柱排盘页生成盘面'}
+            </div>
+          </div>
           <div className="ai-dream">
             <div className="kw-label">解梦（描述你的梦，越具体越好）</div>
             <textarea className="kw-input" value={dream} placeholder="例如：梦见在老家的院子里，一口井里捞出了很多鱼……" onChange={(e) => setDream(e.target.value)} />
             <div className="ai-status-actions">
-              <button className="ai-btn" onClick={() => dream.trim() && run(buildDreamPrompt(dream))} disabled={!dream.trim()}>开始解梦</button>
+              <button className="ai-btn" onClick={() => dream.trim() && run('dream', buildDreamPrompt(dream, getMemoryContext()))} disabled={!dream.trim()}>开始解梦</button>
             </div>
           </div>
         </>
@@ -155,6 +252,29 @@ export default function AiPanel() {
             <div className="ai-output">{output}{streaming && <span className="ai-cursor" />}</div>
           )}
           {output && !streaming && !output.includes(SAFETY_TAIL) && <div className="ai-safety">{SAFETY_TAIL}</div>}
+        </div>
+      )}
+      {(consultRunning || consultOut.some((s) => s) || consultErr) && (
+        <div className="ai-output-wrap">
+          <div className="ai-output-title">⚖ 三流派会诊{consultRunning && ' · 三视角生成中'}</div>
+          {consultRunning && <button className="ai-btn ghost ai-stop" onClick={() => consultAbortRef.current?.abort()}>■ 停止</button>}
+          {consultErr ? (
+            <div className="ai-error">✗ {consultErr}</div>
+          ) : (
+            <div className="consult-grid">
+              {CONSULT_STYLES.map((s, i) => (
+                <div className="consult-col" key={s.id}>
+                  <div className="consult-head">{s.name}<i>温度 {s.temperature}</i></div>
+                  <div className="consult-body">
+                    {consultOut[i]}
+                    {consultRunning && !consultOut[i] && <span className="kw-hint">推演中…</span>}
+                    {consultRunning && consultOut[i] && <span className="ai-cursor" />}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {!consultRunning && !consultOut.every((s) => s.includes(SAFETY_TAIL)) && <div className="ai-safety">{SAFETY_TAIL}</div>}
         </div>
       )}
     </div>
