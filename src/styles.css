@@ -432,3 +432,72 @@ button:hover { filter: brightness(1.1); }
 .ai-entry.sec .ai-entry-icon { font-size: 18px; }
 .ai-entry.sec .ai-entry-name { font-size: 14px; }
 .ai-entry.sec:disabled { opacity: .45; }
+/* ================= P5-1 前端动效升级（追加块，请勿删除） ================= */
+:root {
+  --lp-accent: #b03a2e;
+  --lp-accent-soft: #f6ddd8;
+  --lp-card-bg: rgba(255, 255, 255, 0.88);
+}
+
+@keyframes lpFadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lpSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes lpPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .45; }
+}
+
+/* 结果卡片依次淡入（类名若与项目不符，待 ① 输出后精确对齐） */
+.report-card,
+.result-card,
+.panel-card {
+  animation: lpFadeUp .5s ease both;
+}
+.report-card:nth-child(2), .result-card:nth-child(2) { animation-delay: .08s; }
+.report-card:nth-child(3), .result-card:nth-child(3) { animation-delay: .16s; }
+
+/* 按钮微交互 */
+button, .btn {
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+  will-change: transform;
+}
+button:hover, .btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+button:active, .btn:active { transform: scale(.97); }
+
+/* 排盘加载指示（在容器上加 class="lp-loading" 即生效） */
+.lp-loading { position: relative; min-height: 72px; }
+.lp-loading::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 28px; height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 3px solid var(--lp-accent-soft);
+  border-top-color: var(--lp-accent);
+  animation: lpSpin .8s linear infinite;
+}
+.lp-loading::after {
+  content: '排盘推演中…';
+  position: absolute;
+  left: 50%; top: calc(50% + 26px);
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--lp-accent);
+  animation: lpPulse 1.6s ease infinite;
+}
+
+/* 尊重系统"减少动态效果"无障碍设置 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
