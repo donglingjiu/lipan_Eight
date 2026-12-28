@@ -434,8 +434,8 @@ button:hover { filter: brightness(1.1); }
 .ai-entry.sec:disabled { opacity: .45; }
 /* ================= P5-1 前端动效升级（追加块，请勿删除） ================= */
 :root {
-  --lp-accent: #b03a2e;
-  --lp-accent-soft: #f6ddd8;
+  --lp-accent: #d4b06a;
+  --lp-accent-soft: rgba(212,176,106,.22);
   --lp-card-bg: rgba(255, 255, 255, 0.88);
 }
 

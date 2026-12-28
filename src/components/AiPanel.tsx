@@ -19,6 +19,26 @@ function buildZiweiSummary(r: ZiweiResult): string {
   return lines.join('\n');
 }
 
+// 四柱结构摘要（grounding 素材）：供"四柱白话报告"使用
+function buildBaziSummary(r: BaziResult): string {
+  const fmt = (v: unknown): string => (Array.isArray(v) ? v.join('/') : String(v ?? ''));
+  const lines: string[] = [];
+  for (const p of r.pillars) {
+    lines.push(
+      fmt(p.label) + ' ' + fmt(p.ganzhi) +
+      '（纳音' + fmt(p.nayin) +
+      '；天干十神' + fmt(p.shiShenGan) +
+      '；藏干' + fmt(p.cangGan) +
+      '，藏干十神' + fmt(p.shiShenZhi) + '）'
+    );
+  }
+  const wx = Object.entries(r.wuXingCount as Record<string, unknown>)
+    .map(([k, v]) => k + ' ' + fmt(v)).join('，');
+  lines.push('五行计数：' + wx);
+  lines.push('节气：' + fmt(r.jieQi) + '；生肖：' + fmt(r.shengXiao) +
+    '；胎元：' + fmt(r.taiYuan) + '；空亡：' + fmt(r.xunKong));
+  return lines.join('\n');
+}
 const CONCERNS = ['事业', '情感', '财运', '健康', '学业', '人际', '其他'];
 
 export default function AiPanel() {

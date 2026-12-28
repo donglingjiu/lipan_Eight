@@ -9,7 +9,7 @@
  *   // r.pillars = { year:'戊辰', month:'甲子', day:'甲子', hour:'甲子' } (示例值以实际计算为准)
  */
 
-import { Solar, Lunar, Solar as SolarCls } from 'lunar-typescript';
+import { Solar, Lunar } from 'lunar-typescript';
 
 export interface BirthTime {
   year: number;
@@ -84,7 +84,7 @@ export function lunarToSolar(
   lDay: number,
   isLeap = false,
 ): BirthTime {
-  const lunar = Lunar.fromYmdHms(lYear, isLeap ? -lMonth : lMonth, lDay, 12, 0);
+  const lunar = Lunar.fromYmdHms(lYear, isLeap ? -lMonth : lMonth, lDay, 12, 0, 0);
   const solar = lunar.getSolar();
   return {
     year: solar.getYear(),
@@ -109,12 +109,12 @@ function extractPillars(lunar: Lunar, sect?: 1 | 2): BaziPillars {
 
 /** 指定公历年份的全年节气表（含交节时刻） */
 export function getJieQiTable(year: number): JieQiItem[] {
-  const lunar = Lunar.fromYmdHms(year, 1, 1, 12, 0);
+  const lunar = Lunar.fromYmdHms(year, 1, 1, 12, 0, 0);
   const table: unknown = lunar.getJieQiTable();
-  const entries: [string, SolarCls][] =
+  const entries: [string, Solar][] =
     table instanceof Map
-      ? Array.from((table as Map<string, SolarCls>).entries())
-      : Object.entries(table as Record<string, SolarCls>);
+      ? Array.from((table as Map<string, Solar>).entries())
+      : Object.entries(table as Record<string, Solar>);
   return entries.map(([name, s]) => ({ name, solar: s.toYmdHms() }));
 }
 
@@ -132,7 +132,7 @@ export function computeCalendar(
     effective.month,
     effective.day,
     effective.hour,
-    effective.minute,
+    effective.minute, 0,
   );
   const lunar = solar.getLunar();
 
