@@ -24,22 +24,31 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>历盘 <span className="sub">传统历法与星曜结构排盘工具</span></h1>
+        <h1>
+          历盘 <span className="sub">传统历法与星曜结构排盘工具</span>
+        </h1>
         <span className="badge">文化研究 · 娱乐参考</span>
       </header>
       <nav className="tabs">
         {TABS.map((t) => (
-          <button key={t.key} className={tab === t.key ? 'tab active' : 'tab'} onClick={() => setTab(t.key)}>
+          <button
+            key={t.key}
+            className={tab === t.key ? 'tab active' : 'tab'}
+            onClick={() => setTab(t.key)}
+          >
             {t.label}
           </button>
         ))}
       </nav>
+      {/* P0-6：exit 独立提速至0.08s，消除mode="wait"的双段空窗感 */}
       <AnimatePresence mode="wait">
-        <motion.main key={tab}
+        <motion.main
+          key={tab}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}>
+          exit={{ opacity: 0, y: -6, transition: { duration: 0.08, ease: 'easeIn' } }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+        >
           {tab === 'bazi' && <BaziPanel />}
           {tab === 'ziwei' && <ZiweiPanel />}
           {tab === 'liuyao' && <LiuyaoPanel />}

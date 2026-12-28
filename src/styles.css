@@ -13,7 +13,7 @@
   --border: rgba(255,255,255,.085);
   --hairline: rgba(212,176,106,.18);
   --text: #e7e7e5; --muted: #9aa0ab;
-  --accent: #d4b06a; --accent-hi: #f0d9a8;
+  --accent: var(--c-accent, #d4b06a); --accent-hi: #f0d9a8;
   --accent2: #7aa2e3;
   --major: #f2f6ff; --minor: #9fb0c8;
   --sha: #e07a6a; --aus: #9ad0c0;
@@ -434,8 +434,8 @@ button:hover { filter: brightness(1.1); }
 .ai-entry.sec:disabled { opacity: .45; }
 /* ================= P5-1 前端动效升级（追加块，请勿删除） ================= */
 :root {
-  --lp-accent: #d4b06a;
-  --lp-accent-soft: rgba(212,176,106,.22);
+  --lp-accent: var(--c-accent, #d4b06a);
+  --lp-accent-soft: rgba(212,175,55,.22);
   --lp-card-bg: rgba(255, 255, 255, 0.88);
 }
 

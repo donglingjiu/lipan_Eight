@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { setBaziCache } from '../services/appCache';
+import { setBaziCache, getBaziCache } from '../services/appCache';
 import { motion } from 'framer-motion';
 import ZodiacWheel from './ZodiacWheel';
 import { calcBaziByCal } from '../engines/bazi';
@@ -17,7 +17,7 @@ export default function BaziPanel() {
   const [date, setDate] = useState('1990-01-01');
   const [hour, setHour] = useState(12);
   const [activeId, setActiveId] = useState('');
-  const [result, setResult] = useState<BaziResult | null>(null);
+  const [result, setResult] = useState<BaziResult | null>(() => getBaziCache());
   const [error, setError] = useState('');
   const [casting, setCasting] = useState(false);
 
@@ -30,7 +30,7 @@ export default function BaziPanel() {
       window.setTimeout(() => {
         const r = calcBaziByCal(y, m, d, hour, cal);
         setResult(r); setBaziCache(r); setError(''); setCasting(false);
-      }, 800);
+      }, 350);
     } catch (e: unknown) { setError('计算异常：' + String(e)); setResult(null); }
   };
   const handleSave = () => {

@@ -1,6 +1,8 @@
 // 引擎层：四柱排盘（纯本地计算，不联网，不出数据）
 // 输出定位：传统历法干支结构 + 典籍标注，不做任何预测结论
-import { Solar } from 'lunar-typescript';
+// P0-1：修复农历闰月排盘错误；新增可选 minute / longitude（真太阳时），向后兼容
+import { Solar, Lunar } from 'lunar-typescript';
+import { toTrueSolarTime } from '../services/calendar';
 
 export interface Pillar {
   label: string;
@@ -10,9 +12,9 @@ export interface Pillar {
   ganWuXing: string;
   zhiWuXing: string;
   nayin: string;
-  cangGan: string[];   // 地支藏干（本气/中气/余气，传统恒定表）
-  shiShenGan: string;  // 天干十神（相对日主）
-  shiShenZhi: string;  // 地支藏干十神（join 展示串）
+  cangGan: string[];      // 地支藏干（本气/中气/余气，传统恒定表）
+  shiShenGan: string;     // 天干十神（相对日主）
+  shiShenZhi: string;     // 地支藏干十神（join 展示串）
 }
 
 export interface BaziResult {
@@ -61,7 +63,10 @@ function buildPillar(label: string, ganzhi: string, nayin: string, ssg: string, 
   const gan = ganzhi.charAt(0);
   const zhi = ganzhi.charAt(1);
   return {
-    label, ganzhi, gan, zhi,
+    label,
+    ganzhi,
+    gan,
+    zhi,
     ganWuXing: ganWuXing(gan),
     zhiWuXing: zhiWuXing(zhi),
     nayin,
@@ -75,20 +80,17 @@ export function calcBazi(year: number, month: number, day: number, hour: number,
   const solar = Solar.fromYmdHms(year, month, day, hour, minute, 0);
   const lunar = solar.getLunar();
   const ec = lunar.getEightChar();
-
   const pillars: Pillar[] = [
     buildPillar('年柱', ec.getYear(), ec.getYearNaYin(), ec.getYearShiShenGan(), ec.getYearShiShenZhi()),
     buildPillar('月柱', ec.getMonth(), ec.getMonthNaYin(), ec.getMonthShiShenGan(), ec.getMonthShiShenZhi()),
     buildPillar('日柱', ec.getDay(), ec.getDayNaYin(), '日主', ['—']),
     buildPillar('时柱', ec.getTime(), ec.getTimeNaYin(), ec.getTimeShiShenGan(), ec.getTimeShiShenZhi()),
   ];
-
   const count: Record<string, number> = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
   for (const p of pillars) {
     count[p.ganWuXing] += 1;
     count[p.zhiWuXing] += 1;
   }
-
   return {
     solarText: solar.toFullString(),
     lunarText: lunar.toFullString(),
@@ -101,13 +103,31 @@ export function calcBazi(year: number, month: number, day: number, hour: number,
   };
 }
 
-// 公农历双轨入口：lunar 输入先转 Solar 再复用 calcBazi（闰月用 Lunar.fromYmd(y, -m, d) 形式）
-import { Lunar } from 'lunar-typescript';
-export function calcBaziByCal(year: number, month: number, day: number, hour: number, cal: 'solar' | 'lunar'): BaziResult {
-  let s = Solar.fromYmdHms(year, month, day, hour, 0, 0);
+// 公农历双轨入口：lunar 输入先转 Solar 再复用 calcBazi
+// P0-1：闰月按 lunar-typescript 约定传负数月份；可选 minute（分钟精度）与 longitude（真太阳时）
+export function calcBaziByCal(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  cal: 'solar' | 'lunar',
+  opts?: { isLeap?: boolean; minute?: number; longitude?: number },
+): BaziResult {
+  const minute = opts?.minute ?? 0;
+  let sy = year;
+  let sm = month;
+  let sd = day;
   if (cal === 'lunar') {
-    const lv = Lunar.fromYmd(year, month, day);
-    s = Solar.fromYmdHms(lv.getSolar().getYear(), lv.getSolar().getMonth(), lv.getSolar().getDay(), hour, 0, 0);
+    // 修复点：闰月传负数月份（此前实现传正数，闰月生日会按平月排错月柱）
+    const lv = Lunar.fromYmd(year, opts?.isLeap ? -month : month, day);
+    const ls = lv.getSolar();
+    sy = ls.getYear();
+    sm = ls.getMonth();
+    sd = ls.getDay();
   }
-  return calcBazi(s.getYear(), s.getMonth(), s.getDay(), hour);
+  const eff =
+    typeof opts?.longitude === 'number'
+      ? toTrueSolarTime({ year: sy, month: sm, day: sd, hour, minute }, opts.longitude)
+      : { year: sy, month: sm, day: sd, hour, minute };
+  return calcBazi(eff.year, eff.month, eff.day, eff.hour, eff.minute);
 }
