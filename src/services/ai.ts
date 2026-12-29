@@ -3,6 +3,7 @@
 // P1-C②：全部 build 函数支持 memory 注入（命理记忆档案 → 越来越懂你）
 // P1-A：三流派会诊——同一盘面三种人格并行解读，风格差异由温度参数制造
 import type { DailyFortune } from '../engines/fortune';
+import type { HePanResult } from '../engines/hepan';
 import type { Provider } from './providers';
 import { doFetch } from './http';
 import type { BaziResult } from '../engines/bazi';
@@ -163,6 +164,36 @@ export const CONSULT_STYLES: ConsultStyle[] = [
   },
 ];
 
+// —— 合盘解读：两人四柱跨盘关系的典籍结构解读（P2-26）——
+// 纪律强化：合婚是命理服务里最易滑向"现实决策"的场景——禁吉凶配对结论、禁感情建议
+export function buildHePanPrompt(h: HePanResult, memory?: string): ChatMessage[] {
+  const relLines = h.relations.map((r) => '- [' + r.kind + '] ' + r.a + ' × ' + r.b + '：' + r.detail).join('\n');
+  const pil = (r: HePanResult['a']) => r.pillars.map((p) => p.label + ' ' + p.ganzhi + (p.nayin ? '（' + p.nayin + '）' : '')).join('；');
+  const sys = [
+    '你是"历盘"应用"合盘"的解读者：对两人四柱的跨盘结构关系（天干五合、地支六合三合、六冲六害、三刑、纳音年命对照）做传统典籍视角的结构解读。',
+    '',
+    '硬性要求（凌驾于一切风格之上，本场景为最敏感场景）：',
+    '1. 只使用"用户数据"中列出的关系与干支，绝不虚构盘中不存在的干支或关系。',
+    '2. 严禁吉凶配对结论：不说"适合/不适合/相配/旺夫/克妻"等任何断语；合冲刑害一律按"传统文献如此记载的结构关系"转述，如"古籍以六合为亲近之象"。',
+    '3. 严禁任何感情、交往、婚姻现实建议；不制造焦虑，不做彼此评判。',
+    '4. 简体中文，三段以内，总长不超过 500 字。',
+    '5. 结尾必须原样输出一行：' + SAFETY_TAIL,
+  ].join('\n');
+  const user = [
+    '用户数据（两人合盘，纯本地计算）：',
+    'A 方四柱：' + pil(h.a),
+    'B 方四柱：' + pil(h.b),
+    '年命对照：' + h.naYinPair.rel,
+    '跨盘关系矩阵：',
+    relLines || '（无显著跨盘结构关系）',
+    '',
+    '请输出：一、双方盘面结构速写（各四柱干支与年命纳音的结构印象）；二、跨盘关系矩阵的结构解读（逐类转述传统文献视角的意涵，标注"传统记载"）；三、一条开放性观察（只描述结构，不做任何结论或建议）。',
+  ].join('\n');
+  return [
+    { role: 'system', content: withMemory(sys, memory) },
+    { role: 'user', content: user },
+  ];
+}
 // —— 黄历今读：当日历象的典籍文化解读（P2-25）——
 export function buildHuangLiPrompt(f: DailyFortune, memory?: string): ChatMessage[] {
   const sys = [
