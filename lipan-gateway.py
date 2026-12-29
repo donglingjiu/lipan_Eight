@@ -30,7 +30,7 @@ PASS_HEADERS = ('Authorization', 'Content-Type', 'Accept')
 INDEX_HTML = """<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>历盘本地网关</title></head>
 <body style="font-family:Consolas,monospace;max-width:640px;margin:48px auto;padding:0 24px;background:#0f172a;color:#e2e8f0">
-<h2 style="color:#7dd3fc">历盘本地网关 v{version}</h2>
+<h2 style="color:#7dd3fc">历盘本地网关 {version}</h2>
 <p>监听 127.0.0.1:{port}（仅本机） · 白名单 {hosts} 个 AI 服务商域 · key 不过第三方</p>
 <p>健康检查：<a href="/health" style="color:#7dd3fc">/health</a> ·
 转发端点：<code>POST /p/&lt;host&gt;/&lt;path&gt;</code></p>
