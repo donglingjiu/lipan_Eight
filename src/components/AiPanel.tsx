@@ -185,6 +185,14 @@ export default function AiPanel() {
             🟢 本地网关在线——智谱 / DeepSeek 经本机网关直连（原生流式，key 不出本机）
           </div>
         )}
+        {!gatewayOnline && !isTauri && (
+          <div style={{ fontSize: 12, color: '#f59e0b', padding: '6px 10px', border: '1px solid rgba(245,158,11,.35)', borderRadius: 8, marginBottom: 8 }}>
+            ⚪ 本地网关未运行——智谱 / DeepSeek 需经本机网关直连
+            <a href="lipan://start" style={{ color: '#fbbf24', textDecoration: 'underline', cursor: 'pointer', marginLeft: 8 }}
+               onClick={() => setTimeout(() => { probeGateway(true).then(setGatewayOnline); }, 4000)}>🚀 一键启动网关</a>
+            <span style={{ color: '#94a3b8', marginLeft: 8 }}>(浏览器弹窗选「打开」，可勾选始终允许)</span>
+          </div>
+        )}
         {webBlocked && (
             <div className="ai-cors-warn">
               ⚠️ Web 版提示：{provider!.name} 不支持浏览器直连（CORS 限制）。请改用 OpenRouter / 硅基流动 / Ollama 本机，或使用桌面版（免跨域限制）。

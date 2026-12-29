@@ -49,3 +49,18 @@ notepad $env:USERPROFILE\.lipan-gateway.log                                     
 卸载自启：删除「shell:startup」文件夹中的 lipan-gateway-bg.vbs。
 
 三层通道：桌面版 Tauri 直连 ｜ Web 直连（OpenRouter、硅基流动、Ollama）｜ 本地网关（智谱、DeepSeek 自动降级）。
+
+### 一键拉起（推荐机制，无需重启电脑）
+
+注册 `lipan://` 协议后（VS Code / Zoom 同款标准机制），页面在网关未运行时显示「🚀 一键启动网关」——点击 → 浏览器弹窗选「打开」→ 网关即时拉起（幂等：已在运行则自动跳过）。注册（当前用户级，免管理员）：
+
+```powershell
+$exe = "$PWD\dist\lipan-gateway.exe"
+New-Item -Path "HKCU:\Software\Classes\lipan" -Force | Out-Null
+Set-Item -Path "HKCU:\Software\Classes\lipan" -Value "URL:lipan 本地网关协议"
+New-ItemProperty -Path "HKCU:\Software\Classes\lipan" -Name "URL Protocol" -Value "" -Force | Out-Null
+New-Item -Path "HKCU:\Software\Classes\lipan\shell\open\command" -Force | Out-Null
+Set-Item -Path "HKCU:\Software\Classes\lipan\shell\open\command" -Value ("`"$exe`" `"%1`"")
+```
+
+卸载：`Remove-Item -Path "HKCU:\Software\Classes\lipan" -Recurse`。开机自启 VBS 为可选项（重度用户免确认），与一键拉起互不冲突（防重复兜底）。
