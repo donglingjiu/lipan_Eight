@@ -2,6 +2,7 @@
 // 合规设计：系统提示强制"只用数据中的信息、禁断语、禁现实建议"，输出固定合规尾注
 // P1-C②：全部 build 函数支持 memory 注入（命理记忆档案 → 越来越懂你）
 // P1-A：三流派会诊——同一盘面三种人格并行解读，风格差异由温度参数制造
+import type { DailyFortune } from '../engines/fortune';
 import type { Provider } from './providers';
 import { doFetch } from './http';
 import type { BaziResult } from '../engines/bazi';
@@ -162,6 +163,36 @@ export const CONSULT_STYLES: ConsultStyle[] = [
   },
 ];
 
+// —— 黄历今读：当日历象的典籍文化解读（P2-25）——
+export function buildHuangLiPrompt(f: DailyFortune, memory?: string): ChatMessage[] {
+  const sys = [
+    '你是"历盘"应用"黄历今读"的解读者：基于当日历象（干支、节气、宜忌、方位）做传统文化视角的解读。',
+    '',
+    '硬性要求（凌驾于一切风格之上）：',
+    '1. 只使用"用户数据"中出现的信息（宜忌、方位、节气、干支），绝不虚构历象。',
+    '2. 宜忌一律按"传统历法如此记载"转述，禁止吉凶祸福断语，禁止命令用户做或不做什么。',
+    '3. 禁止医疗、投资、法律、婚姻等任何现实决策建议；不制造焦虑。',
+    '4. 简体中文，三段以内，总长不超过 300 字。',
+    '5. 结尾必须原样输出一行：' + SAFETY_TAIL,
+  ].join('\n');
+  const user = [
+    '用户数据（今日历象，纯本地计算）：',
+    '公历：' + f.solarText,
+    '农历：' + f.lunarShort,
+    '节气：' + f.jieQi,
+    '宜：' + f.yi.join('、'),
+    '忌：' + f.ji.join('、'),
+    '喜神方位：' + f.xiDesc,
+    '财神方位：' + f.caiDesc,
+    '冲煞：' + f.chongDesc,
+    '',
+    '请输出：一、今日历象的结构印象（农历干支与节气）；二、宜忌条目背后的传统历法逻辑（为什么传统上记这些为宜、那些为忌）；三、一个面向现代生活的文化注脚（仅供参考，不构成建议）。',
+  ].join('\n');
+  return [
+    { role: 'system', content: withMemory(sys, memory) },
+    { role: 'user', content: user },
+  ];
+}
 export function buildConsultationPrompt(style: ConsultStyle, facts: string, memory?: string): ChatMessage[] {
   const sys = [
     '你是"历盘"应用"三流派会诊"中的' + style.name + '。' + style.persona,

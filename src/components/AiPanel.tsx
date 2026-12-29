@@ -1,7 +1,9 @@
+import { getDailyFortune, todayStr } from '../engines/fortune';
 import {useEffect,  useState, useRef } from 'react';
 import { getProvider } from '../services/providers';
 import { getProviderConfig, removeProvider, getActiveProviderId, clearActiveProviderId } from '../services/byok';
 import {
+  buildHuangLiPrompt,
   streamChat,
   buildBaziPrompt,
   buildZiweiPrompt,
@@ -252,7 +254,13 @@ export default function AiPanel() {
                 : '请先在四柱排盘页生成盘面'}
             </div>
           </div>
-          <div className="ai-dream">
+          <div className="ai-huangli">
+          <button className="ai-btn" onClick={() => { const f = getDailyFortune(todayStr()); run(null, buildHuangLiPrompt(f, getMemoryContext())); }}>
+            📜 黄历今读 · 今日宜忌的历法视角
+          </button>
+          <div className="kw-hint">基于当日干支、节气与通胜宜忌的传统文化解读——不构成任何行动建议。</div>
+        </div>
+        <div className="ai-dream">
             <div className="kw-label">解梦（描述你的梦，越具体越好）</div>
             <textarea className="kw-input" value={dream} placeholder="例如：梦见在老家的院子里，一口井里捞出了很多鱼……" onChange={(e) => setDream(e.target.value)} />
             <div className="ai-status-actions">
