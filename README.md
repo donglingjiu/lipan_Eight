@@ -42,7 +42,7 @@ Web 版托管于 GitHub Pages，浏览器直连智谱等 CORS 严格厂商会被
 
 ```powershell
 python -m PyInstaller --onefile --name lipan-gateway --clean lipan-gateway.py   # 打包 exe
-Stop-Process -Name lipan-gateway -Force                                          # 停止
+关闭网关窗口即为停止（python 兜底模式）                                          # 停止
 notepad $env:USERPROFILE\.lipan-gateway.log                                      # 查日志
 ```
 
