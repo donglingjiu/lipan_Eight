@@ -28,3 +28,24 @@ https://donglingjiu.github.io/lipan_Eight/
 - 不含"算命、占卜、运势、预测"等功能性表述与结论输出
 - 纯本地计算：无服务器、无账号、无数据上传
 - 请遵守所在地法律法规使用
+---
+
+## 本地网关（Web 版直连智谱 / DeepSeek）
+
+Web 版托管于 GitHub Pages，浏览器直连智谱等 CORS 严格厂商会被拦截。解法：**本机网关**——AI 请求在本机完成转发，key 不过任何第三方。
+
+```
+浏览器（github.io） → 直连失败自动降级 → lipan-gateway（127.0.0.1:17821） → 智谱 GLM（原生流式）
+```
+
+网关已支持**开机自启**（启动文件夹 VBS 静默拉起，无窗口后台运行）：
+
+```powershell
+python -m PyInstaller --onefile --name lipan-gateway --clean lipan-gateway.py   # 打包 exe
+Stop-Process -Name lipan-gateway -Force                                          # 停止
+notepad $env:USERPROFILE\.lipan-gateway.log                                      # 查日志
+```
+
+卸载自启：删除「shell:startup」文件夹中的 lipan-gateway-bg.vbs。
+
+三层通道：桌面版 Tauri 直连 ｜ Web 直连（OpenRouter、硅基流动、Ollama）｜ 本地网关（智谱、DeepSeek 自动降级）。

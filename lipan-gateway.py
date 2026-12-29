@@ -1,18 +1,20 @@
 # -*- coding: utf-8 -*-
-# lipan-gateway.py —— 历盘本地网关 v1.1
+# lipan-gateway.py —— 历盘本地网关 v1.2
 # 哲学（DocTool / tongluren 同源）：AI 请求在本机完成转发，key 不过任何第三方服务器
-# 作用：Web 版直连 AI 服务商被浏览器 CORS 拦截时，经本网关中转（服务器对服务器无 CORS）
-# 零依赖：仅 Python 标准库 —— python lipan-gateway.py 即跑
-# 安全：仅监听 127.0.0.1；白名单域转发（非开放代理）；SSE 流式逐块透传
+# v1.2：防重复启动（已有实例自动退出）+ 文件日志（后台静默运行时可查）
+# 零依赖：仅 Python 标准库 —— python lipan-gateway.py 即跑 / 或开机自启静默运行
+import sys
+import os
+import time
 import json
 import urllib.request
 import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 17821
-VERSION = 'v1.1'
+VERSION = 'v1.2'
+LOG_PATH = os.path.join(os.path.expanduser('~'), '.lipan-gateway.log')
 
-# 转发白名单：host -> 上游 base（历盘 providers 全集）
 HOSTS = {
     'open.bigmodel.cn': 'https://open.bigmodel.cn',
     'api.deepseek.com': 'https://api.deepseek.com',
@@ -35,11 +37,30 @@ INDEX_HTML = """<!DOCTYPE html>
 <p>健康检查：<a href="/health" style="color:#7dd3fc">/health</a> ·
 转发端点：<code>POST /p/&lt;host&gt;/&lt;path&gt;</code></p>
 <p>保持本服务运行，历盘 Web 版即可直连智谱 / DeepSeek 等 AI 服务商（原生流式）。</p>
-<p style="color:#64748b">停止：在终端窗口按 Ctrl+C</p>
+<p style="color:#64748b">日志：~/.lipan-gateway.log · 停止：Stop-Process -Name lipan-gateway</p>
 </body></html>"""
 
+def log(msg):
+    print(msg)
+    try:
+        if os.path.exists(LOG_PATH) and os.path.getsize(LOG_PATH) > 2 * 1024 * 1024:
+            os.remove(LOG_PATH)
+        with open(LOG_PATH, 'a', encoding='utf-8') as f:
+            f.write(time.strftime('[%m-%d %H:%M:%S] ') + msg + '\n')
+    except Exception:
+        pass
+
+def already_running():
+    """开机自启 + 手动启动并存时，避免端口冲突：已有网关实例则退出"""
+    try:
+        r = urllib.request.urlopen('http://127.0.0.1:%d/health' % PORT, timeout=1)
+        j = json.loads(r.read().decode())
+        return j.get('app') == 'lipan-gateway'
+    except Exception:
+        return False
+
 class Handler(BaseHTTPRequestHandler):
-    protocol_version = 'HTTP/1.0'   # 连接关闭界定响应体，免手动 chunked
+    protocol_version = 'HTTP/1.0'
 
     def _cors(self):
         self.send_header('Access-Control-Allow-Origin', '*')
@@ -63,7 +84,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
         elif self.path == '/favicon.ico':
-            self.send_response(204)   # 抑制浏览器图标请求的 404 噪音
+            self.send_response(204)
             self._cors()
             self.send_header('Content-Length', '0')
             self.end_headers()
@@ -79,7 +100,6 @@ class Handler(BaseHTTPRequestHandler):
             self._plain(404, 'not found')
 
     def do_POST(self):
-        # 路由：/p/<host>/<path...> -> <scheme>://<host>/<path...>
         if not self.path.startswith('/p/'):
             self._plain(404, 'not found')
             return
@@ -102,7 +122,6 @@ class Handler(BaseHTTPRequestHandler):
         try:
             resp = urllib.request.urlopen(req, timeout=300)
         except urllib.error.HTTPError as e:
-            # 上游错误（401/429...）原样透传状态码与响应体——前端错误映射照常工作
             eb = e.read()
             self.send_response(e.code)
             self._cors()
@@ -129,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(chunk)
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionAbortedError):
-            pass   # 页面停止生成（用户点停止）属正常
+            pass
         finally:
             try:
                 resp.close()
@@ -149,18 +168,19 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def log_message(self, fmt, *args):
-        print('[网关] ' + (fmt % args))
+        log('[网关] ' + (fmt % args))
 
 if __name__ == '__main__':
+    if already_running():
+        log('[网关] 检测到网关已在运行，本实例退出（避免端口冲突）')
+        sys.exit(0)
     srv = ThreadingHTTPServer(('127.0.0.1', PORT), Handler)
-    print('=' * 56)
-    print('  历盘本地网关 %s' % VERSION)
-    print('  监听 http://127.0.0.1:%d（仅本机）' % PORT)
-    print('  转发白名单：%d 个 AI 服务商域' % len(HOSTS))
-    print('  用法：保持本窗口开着 -> 历盘 Web 版自动发现并使用')
-    print('  停止：Ctrl+C')
-    print('=' * 56)
+    log('=' * 56)
+    log('  历盘本地网关 %s' % VERSION)
+    log('  监听 http://127.0.0.1:%d（仅本机）· 日志 %s' % (PORT, LOG_PATH))
+    log('  转发白名单：%d 个 AI 服务商域' % len(HOSTS))
+    log('=' * 56)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        print('\n[网关] 已停止')
+        log('[网关] 已停止')
