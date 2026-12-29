@@ -180,7 +180,12 @@ export default function AiPanel() {
             <button className="ai-btn ghost" onClick={() => setShowWizard(true)}>更换</button>
             <button className="ai-btn ghost" onClick={() => { if (activeId) { removeProvider(activeId); clearActiveProviderId(); setActiveId(null); setOutput(''); setErr(''); } }}>清除</button>
           </div>
-          {webBlocked && (
+          {gatewayOnline && !isTauri && (
+          <div style={{ fontSize: 12, color: '#22c55e', padding: '6px 10px', border: '1px solid rgba(34,197,94,.35)', borderRadius: 8, marginBottom: 8 }}>
+            🟢 本地网关在线——智谱 / DeepSeek 经本机网关直连（原生流式，key 不出本机）
+          </div>
+        )}
+        {webBlocked && (
             <div className="ai-cors-warn">
               ⚠️ Web 版提示：{provider!.name} 不支持浏览器直连（CORS 限制）。请改用 OpenRouter / 硅基流动 / Ollama 本机，或使用桌面版（免跨域限制）。
             </div>
