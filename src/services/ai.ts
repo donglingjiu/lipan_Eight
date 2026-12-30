@@ -307,3 +307,42 @@ export async function streamChat(opts: StreamOptions): Promise<string> {
   }
   return full;
 }
+
+
+// —— 27 流年：prompt 构建（纪律同合盘：只解读结构关系，gender 不进 prompt，免责尾注）——
+// 参数为最小结构类型（与 liunian.ts 的 DaYunItem[] 结构兼容，零 import）
+export function buildLiunianPrompt(input: {
+  mingSummary: string;
+  pillarsText: string;
+  runs: {
+    ganZhi: string;
+    startYear: number;
+    startAge: number;
+    endAge: number;
+    liuniansText: string;
+  }[];
+}): string {
+  const runsBlock = input.runs
+    .map((r) =>
+      '◆ ' + r.ganZhi + '运（' + r.startYear + '年起，虚岁' + r.startAge + '-' + r.endAge + '）\n' +
+      '流年：' + r.liuniansText)
+    .join('\n');
+  return [
+    '你是传统命理典籍的结构化解读助手。以下是一位命主的大运与流年排布信息，全部为传统历法干支结构与关系标注。请从典籍与传统视角做文化解读。',
+    '',
+    '【命局】' + input.mingSummary,
+    input.pillarsText,
+    '',
+    '【大运与流年】',
+    runsBlock,
+    '',
+    '【解读要求】',
+    '1. 只解读干支结构关系（天干五合、地支六合三合刑害、纳音五行比和生克、季节旺衰），不评判吉凶，不做任何预测断语；',
+    '2. 结构相近、互动密切的流年可以归组点评，指出哪些年份与命局结构呼应最明显；',
+    '3. 用词克制，采用"古籍有……之说""传统视为……"的句式；',
+    '4. 输出三段：一、运程走势速写；二、重点年份的结构解读；三、开放性观察；',
+    '5. 不使用 markdown 加粗、表格、列表符号，纯文本自然段；',
+    '6. 文中不出现性别、婚恋配对等个人信息推断。',
+    '文末固定输出一行：※ 以上为文化研究与娱乐参考，不构成任何现实决策依据。',
+  ].join('\n');
+}
