@@ -257,6 +257,7 @@ export interface StreamOptions {
   onDelta: (chunk: string) => void;
   signal?: AbortSignal;
   temperature?: number; // P1-A：流派温度差异化，默认 0.8
+  maxTokens?: number;
 }
 
 export async function streamChat(opts: StreamOptions): Promise<string> {
@@ -272,6 +273,7 @@ export async function streamChat(opts: StreamOptions): Promise<string> {
       messages: opts.messages,
       stream: true,
       temperature: opts.temperature ?? 0.8,
+        max_tokens: opts.maxTokens,
     }),
   });
   if (!res.ok || !res.body) {
