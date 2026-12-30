@@ -99,7 +99,7 @@ export default function HePanPanel() {
           {streaming && <button className="btn" onClick={() => abortRef.current?.abort()}>停止</button>}
         </div>
       )}
-      {output && <div className="card"><div className="card-title">AI 解读</div><pre className="ai-out">{output}</pre></div>}
+      {output && <div className="card"><div className="card-title">AI 解读</div><pre className="ai-output">{output}</pre></div>}
     </div>
   );
 }

@@ -98,33 +98,32 @@ export function scanRelations(
   }
 
   // 三合局 / 半合（跨盘统计）
-  for (const g of ZHI_SANHE) {
-    const inA = aPillars.filter((p) => g.zhis.includes(p.zhi)).map((p) => p.label + p.zhi);
-    const inB = bPillars.filter((p) => g.zhis.includes(p.zhi)).map((p) => p.label + p.zhi);
-    if (inA.length && inB.length) {
-      if (inA.length + inB.length >= 3) hits.push({ kind: '三合局', a: inA.join('+'), b: inB.join('+'), detail: g.zhis + '三合' + g.wuxing + '局' });
-      else hits.push({ kind: '半合', a: inA.join('+'), b: inB.join('+'), detail: g.zhis + '之' + g.wuxing + '局·两字半合' });
-    }
-  }
+for (const g of ZHI_SANHE) {
+  const inA = aPillars.filter((p) => g.zhis.includes(p.zhi)).map((p) => p.label + p.zhi);
+  const inB = bPillars.filter((p) => g.zhis.includes(p.zhi)).map((p) => p.label + p.zhi);
+  if (!inA.length || !inB.length) continue;
+  const uniq = [...new Set(aPillars.concat(bPillars).map((p) => p.zhi))].filter((z) => g.zhis.includes(z));
+  if (uniq.length >= 3) hits.push({ kind: '三合局', a: inA.join('+'), b: inB.join('+'), detail: g.zhis + '三合' + g.wuxing + '局' });
+  else if (uniq.length === 2) hits.push({ kind: '半合', a: inA.join('+'), b: inB.join('+'), detail: g.zhis + '之' + g.wuxing + '局·两字半合' });
+}
 
-  // 三刑 / 自刑（跨盘）
-  for (const x of ZHI_XING) {
-    if (x.name === '自刑') {
-      for (const pa of aPillars) for (const pb of bPillars) {
-        if (pa.zhi === pb.zhi && x.zhis === pa.zhi + pa.zhi)
-          hits.push({ kind: '刑', a: pa.label + pa.zhi, b: pb.label + pb.zhi, detail: pa.zhi + '自刑' });
-      }
-    } else {
-      const inA = aPillars.filter((p) => x.zhis.includes(p.zhi)).map((p) => p.label + p.zhi);
-      const inB = bPillars.filter((p) => x.zhis.includes(p.zhi)).map((p) => p.label + p.zhi);
-      if (inA.length && inB.length) {
-        const total = inA.length + inB.length;
-        if (x.zhis.length === 2) hits.push({ kind: '刑', a: inA.join('+'), b: inB.join('+'), detail: x.zhis + '·' + x.name });
-        else if (total >= 3) hits.push({ kind: '刑', a: inA.join('+'), b: inB.join('+'), detail: x.zhis + '全·' + x.name });
-        else hits.push({ kind: '刑', a: inA.join('+'), b: inB.join('+'), detail: x.zhis + '两字·' + x.name + '（半刑注记）' });
-      }
+// 三刑 / 自刑（跨盘）
+for (const x of ZHI_XING) {
+  if (x.name === '自刑') {
+    for (const pa of aPillars) for (const pb of bPillars) {
+      if (pa.zhi === pb.zhi && x.zhis === pa.zhi + pa.zhi)
+        hits.push({ kind: '刑', a: pa.label + pa.zhi, b: pb.label + pb.zhi, detail: pa.zhi + '自刑' });
     }
+  } else {
+    const inA = aPillars.filter((p) => x.zhis.includes(p.zhi)).map((p) => p.label + p.zhi);
+    const inB = bPillars.filter((p) => x.zhis.includes(p.zhi)).map((p) => p.label + p.zhi);
+    if (!inA.length || !inB.length) continue;
+    const uniq = [...new Set(aPillars.concat(bPillars).map((p) => p.zhi))].filter((z) => x.zhis.includes(z));
+    if (x.zhis.length === 2 && uniq.length === 2) hits.push({ kind: '刑', a: inA.join('+'), b: inB.join('+'), detail: x.zhis + '·' + x.name });
+    else if (x.zhis.length === 3 && uniq.length === 3) hits.push({ kind: '刑', a: inA.join('+'), b: inB.join('+'), detail: x.zhis + '全·' + x.name });
+    else if (x.zhis.length === 3 && uniq.length === 2) hits.push({ kind: '刑', a: inA.join('+'), b: inB.join('+'), detail: x.zhis + '两字·' + x.name + '（半刑注记）' });
   }
+}
 
   // 年柱纳音对照（传统合婚"年命"视角——结构关系，非吉凶）
   const wa = naWuXing(aNayin), wb = naWuXing(bNayin);
