@@ -530,3 +530,14 @@ button:active, .btn:active { transform: scale(.97); }
 .hepan-rels { margin: 8px 0; }
 .hepan-rel { padding: 6px 8px; border-left: 3px solid var(--line, #ccc); margin: 4px 0; font-size: 13px; }
 .hepan-summary { margin-top: 10px; padding: 8px; background: rgba(127,127,127,.08); border-radius: 6px; font-size: 12.5px; }
+
+/* ===== 27 流年走势 ===== */
+.liunian-runs { margin-top: 6px; }
+.liunian-run { margin: 8px 0; padding: 8px; background: rgba(127,127,127,.06); border-radius: 6px; }
+.liunian-run-title { font-weight: 600; font-size: 13.5px; margin-bottom: 6px; }
+.liunian-years { display: flex; flex-wrap: wrap; gap: 4px; }
+.liunian-year { padding: 3px 6px; border: 1px solid var(--line, #ccc); border-radius: 4px; font-size: 12px; }
+.liunian-year-gz { font-weight: 600; }
+.liunian-ny { color: #888; font-size: 11px; }
+.liunian-hits { margin-left: 4px; }
+.liunian-hit { color: var(--accent, #b07d3a); font-size: 11px; margin-right: 2px; }

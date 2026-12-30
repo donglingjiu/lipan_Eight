@@ -6,11 +6,12 @@ import ZiweiPanel from './components/ZiweiPanel';
 import FortunePanel from './components/FortunePanel';
 import AiPanel from './components/AiPanel';
 import HePanPanel from './components/HePanPanel';
+import LiunianPanel from './components/LiunianPanel';
 import LiuyaoPanel from './components/LiuyaoPanel';
 import AboutPanel from './components/AboutPanel';
 import Disclaimer from './components/Disclaimer';
 
-type Tab = 'bazi' | 'ziwei' | 'liuyao' | 'fortune' | 'ai' | 'hepan' | 'about';
+type Tab = 'bazi' | 'ziwei' | 'liuyao' | 'fortune' | 'ai' | 'hepan' | 'about' | 'liunian';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'bazi', label: '四柱排盘' },
@@ -19,6 +20,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'fortune', label: '今日运势' },
   { key: 'ai', label: 'AI 解读' },
       { key: 'hepan', label: '合盘对照' },
+    { key: 'liunian', label: '流年走势' },
   { key: 'about', label: '关于' },
 ];
 
@@ -60,6 +62,7 @@ export default function App() {
           {tab === 'fortune' && <FortunePanel />}
           {tab === 'ai' && <AiPanel />}
           {tab === 'hepan' && <HePanPanel />}
+        {tab === 'liunian' && <LiunianPanel />}
           {tab === 'about' && <AboutPanel />}
         </motion.main>
       </AnimatePresence>
