@@ -4,7 +4,7 @@
 import { useState, useRef } from 'react';
 import { listProfiles, type Profile } from '../services/profiles';
 import { calcBaziByCal, type BaziResult } from '../engines/bazi';
-import { calcDaYunSeries, liunianHits, type DaYunItem, type LiunianItem } from '../engines/liunian';
+import { calcDaYunSeries, liunianHits, nayinOf, type DaYunItem, type LiunianItem } from '../engines/liunian';
 import { streamChat, buildLiunianPrompt, type ChatMessage } from '../services/ai';
 import { getProvider } from '../services/providers';
 import { getProviderConfig, getActiveProviderId } from '../services/byok';
@@ -47,19 +47,29 @@ export default function LiunianPanel() {
 
   const runsPayload = () => {
     if (!data) return [];
-    return data.s.map((d) => ({
-      ganZhi: d.ganZhi,
-      startYear: d.startYear,
-      startAge: d.startAge,
-      endAge: d.endAge,
-      liuniansText: d.liunians
+    return data.s.map((d) => {
+      const runHits = liunianHits(data.r.pillars, data.r.pillars[0]?.nayin || '', d.ganZhi, nayinOf(d.ganZhi));
+      const runTag = runHits.length
+        ? '本运干支与命局：[' + runHits.map((h) => h.kind).join('][') + ']；'
+        : '本运干支与命局互动平缓；';
+      const focus = d.liunians.filter((ln) => {
+        const hs = hitsOf(ln, data.r);
+        return hs.length >= 2 || hs.some((h) => h.kind === '六冲' || h.kind === '刑');
+      });
+      const focusText = focus
         .map((ln) => {
           const hs = hitsOf(ln, data.r);
-          const tag = hs.length ? '（' + hs.map((h) => '[' + h.kind + '] ' + h.detail).join('；') + '）' : '';
-          return ln.year + '年 ' + ln.ganZhi + '（' + ln.nayin + '）' + tag;
+          return ln.year + '年 ' + ln.ganZhi + '（' + ln.nayin + '）[' + hs.map((h) => h.kind).join('][') + ']';
         })
-        .join('；'),
-    }));
+        .join('；');
+      return {
+        ganZhi: d.ganZhi,
+        startYear: d.startYear,
+        startAge: d.startAge,
+        endAge: d.endAge,
+        liuniansText: runTag + (focusText ? '重点流年：' + focusText : '流年徽标详见界面'),
+      };
+    });
   };
 
   const runAi = async () => {
@@ -109,7 +119,7 @@ export default function LiunianPanel() {
           <select value={selId} onChange={(e) => setSelId(e.target.value)}>
             <option value="">— 选择档案 —</option>
             {profiles.map((p) => (
-              <option key={p.id} value={p.id}>{p.name}（{p.date} {p.hour}时）</option>
+              <option key={p.id} value={p.id}>{p.name || '未命名'}（{p.date} {p.hour}时）</option>
             ))}
           </select>
           <button className="btn" onClick={runLiunian} disabled={streaming}>排流年</button>
