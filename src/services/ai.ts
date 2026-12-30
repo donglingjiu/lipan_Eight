@@ -264,7 +264,7 @@ export async function streamChat(opts: StreamOptions): Promise<string> {
   const base = (opts.baseUrl || opts.provider.baseUrl).replace(/\/$/, '');
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (opts.provider.needsKey && opts.apiKey) headers['Authorization'] = 'Bearer ' + opts.apiKey;
-  const res = await doFetch(base + '/chat/completions', {
+  const send = () => doFetch(base + '/chat/completions', {
     method: 'POST',
     headers,
     signal: opts.signal,
@@ -273,11 +273,19 @@ export async function streamChat(opts: StreamOptions): Promise<string> {
       messages: opts.messages,
       stream: true,
       temperature: opts.temperature ?? 0.8,
-        max_tokens: opts.maxTokens,
+      max_tokens: opts.maxTokens,
     }),
   });
+  let res = await send();
+  if (res.status === 429) {
+    await new Promise((r) => setTimeout(r, 4000));
+    res = await send();
+  }
   if (!res.ok || !res.body) {
     const t = await res.text().catch(() => '');
+    if (res.status === 429) {
+      throw new Error('已达到服务商速率限制（已自动重试一次）——请稍候 30 秒再试，或在 AI 设置中更换模型/档位');
+    }
     throw new Error('HTTP ' + res.status + (t ? '：' + t.slice(0, 200) : ''));
   }
   const reader = res.body.getReader();

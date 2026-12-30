@@ -132,20 +132,25 @@ export default function AiPanel() {
     consultAbortRef.current = ctrl;
     (async () => {
       try {
-        await Promise.all(
-          CONSULT_STYLES.map((s, i) =>
-            streamChat({
-              provider: provider!,
-              apiKey: cfg!.key,
-              model: cfg!.model,
-              baseUrl: cfg!.baseUrl,
-              messages: buildConsultationPrompt(s, facts, mem),
-              temperature: s.temperature,
-              signal: ctrl.signal,
-              onDelta: (d) => setConsultOut((o) => { const n = [...o]; n[i] += d; return n; }),
-            })
-          )
-        );
+    for (let i = 0; i < CONSULT_STYLES.length; i++) {
+      const s = CONSULT_STYLES[i];
+      if (i > 0) await new Promise((r) => setTimeout(r, 1500));
+      await streamChat({
+        provider: provider!,
+        apiKey: cfg!.key,
+        model: cfg!.model,
+        baseUrl: cfg!.baseUrl,
+        messages: buildConsultationPrompt(s, facts, mem),
+        temperature: s.temperature,
+        maxTokens: 2048,
+        signal: ctrl.signal,
+        onDelta: (d) => setConsultOut((o) => {
+          const n = [...o];
+          n[i] += d;
+          return n;
+        }),
+      });
+    }
         addMemory({ kind: 'bazi', concern: concernCat, note: concernNote.trim() || undefined });
       } catch (e) {
         const er = e as Error;
@@ -250,7 +255,7 @@ export default function AiPanel() {
             <button className="ai-btn" onClick={startConsultation} disabled={!bazi || consultRunning}>⚖ 三流派会诊 · 同盘三视角</button>
             <div className="kw-hint">
               {bazi
-                ? '典籍考据派 / 民间实战派 / 现代心理派 并行解读同一盘面——三个说法对照看，意外由差异制造。'
+                ? '典籍考据派 / 民间实战派 / 现代心理派 依次解读同一盘面——三个说法对照看，意外由差异制造。'
                 : '请先在四柱排盘页生成盘面'}
             </div>
           </div>
