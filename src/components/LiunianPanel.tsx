@@ -9,9 +9,18 @@ import { streamChat, buildLiunianPrompt, type ChatMessage } from '../services/ai
 import { getProvider } from '../services/providers';
 import { getProviderConfig, getActiveProviderId } from '../services/byok';
 import { getMemoryContext } from '../services/memory';
-import OpenCC from 'opencc-js';
-
-const toTrad = OpenCC.Converter({ from: 'cn', to: 'tw' });
+import { PROVIDERS } from '../services/providers';
+// 繁体转换按需加载：opencc-js 词典约 1.2MB，动态 import 拆出主包（首屏不背）
+let toTradFn: ((t: string) => string) | null = null;
+async function ensureTrad(): Promise<(t: string) => string> {
+  if (!toTradFn) {
+    const OpenCC = (await import('opencc-js')).default;
+    const raw = OpenCC.Converter({ from: 'cn', to: 'tw' });
+    // 地支"丑"在繁体命理文本应保持"丑"——opencc 单字转换会误转"醜"，命理语境全文还原
+    toTradFn = (t: string) => raw(t).replace(/醜/g, '丑');
+  }
+  return toTradFn;
+}
 
 function profileToBazi(pr: Profile): BaziResult {
   const [y, m, d] = pr.date.split('-').map(Number);
@@ -35,6 +44,11 @@ export default function LiunianPanel() {
   const [err, setErr] = useState('');
   const abortRef = useRef<AbortController | null>(null);
   const [tradOn, setTradOn] = useState(false);
+  const [tradFn, setTradFn] = useState<((t: string) => string) | null>(null);
+  const toggleTrad = async () => {
+    if (tradOn) { setTradOn(false); return; }
+    try { setTradFn(await ensureTrad()); setTradOn(true); } catch { setErr('繁体词典加载失败，请检查网络后重试'); }
+  };
 
   const hitsOf = (ln: LiunianItem, r: BaziResult) =>
     liunianHits(r.pillars, r.pillars[0]?.nayin || '', ln.ganZhi, ln.nayin);
@@ -76,6 +90,35 @@ export default function LiunianPanel() {
     });
   };
 
+    const runPlain = async () => {
+    if (!output.trim() || streaming) return;
+    const provider = PROVIDERS.find((p) => p.id === getActiveProviderId());
+    const cfg = provider ? getProviderConfig(provider.id) : undefined;
+    if (!provider || !cfg || (provider.needsKey && !cfg.key)) { setErr('未配置 AI 服务商——请先到"AI 解读"页完成配置'); return; }
+    setErr(''); setStreaming(true);
+    setOutput((o) => o + '\n\n【白话版】\n');
+    const ctrl = new AbortController(); abortRef.current = ctrl;
+    try {
+      const msgs: ChatMessage[] = [];
+      const mem = getMemoryContext(); if (mem) msgs.push({ role: 'system', content: mem });
+      msgs.push({
+        role: 'user',
+        content:
+          '下面是一份传统命理的流年结构解读（干支合冲刑害、纳音比和生克）。请把它翻译成通俗易懂的白话：' +
+          '保留每一运、每一年对应的结构事实（什么与什么冲、合、刑、害），用生活化的语言解释这类结构在传统语境下常见的关注方向；' +
+          '严禁新增任何吉凶祸福断语，不得使用"大凶""大吉"等词，语气保持客观并自然带有"仅供文化参考"的免责色彩。直接输出白话版全文。\n\n' + output,
+      });
+      await streamChat({
+        provider, apiKey: cfg.key, model: cfg.model, baseUrl: cfg.baseUrl,
+        messages: msgs,
+        onDelta: (d) => setOutput((o) => o + d),
+        signal: ctrl.signal,
+      });
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') setOutput((o) => o + '\n〔已停止〕');
+      else setErr('白话翻译失败：' + (e as Error).message + '（直连可能被 CORS 拦截——推荐本地网关或桌面版）');
+    } finally { setStreaming(false); abortRef.current = null; }
+  };
   const runAi = async () => {
     if (!data) return;
     const pid = getActiveProviderId();
@@ -165,9 +208,10 @@ export default function LiunianPanel() {
         <div className="card">
           <div className="card-title">AI 解读（典籍结构视角）</div>
           <button className="btn" onClick={runAi} disabled={streaming}>{streaming ? '解读中…' : '生成 AI 解读'}</button>
-        <button className="btn" onClick={() => setTradOn(!tradOn)}>{tradOn ? '简体显示' : '繁体显示'}</button>
+        <button className="btn" onClick={toggleTrad}>{tradOn ? '简体显示' : '繁体显示'}</button>
+        <button className="btn" onClick={runPlain} disabled={streaming || !output}>🈯 转白话</button>
           {streaming && <button className="btn" onClick={() => abortRef.current?.abort()}>停止</button>}
-          <pre className="ai-output">{tradOn ? toTrad(output) : output}</pre>
+          <pre className="ai-output">{tradOn && tradFn ? tradFn(output) : output}</pre>
         </div>
       )}
     </div>
