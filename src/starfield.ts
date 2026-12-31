@@ -31,12 +31,12 @@ function resize() {
 resize()
 addEventListener('resize', resize)
 
-const WHITE = '231,231,229', GOLD = '212,176,106', GOLD_HI = '240,217,168'
+const WHITE = '150,112,52', GOLD = '166,118,40', GOLD_HI = '130,92,28'
 
 function tick(t: number) {
   ctx.clearRect(0, 0, cv.width, cv.height)
   for (const st of stars) {
-    const a = 0.22 + 0.5 * (0.5 + 0.5 * Math.sin((t / 1000) * st.s + st.p))
+    const a = 0.12 + 0.28 * (0.5 + 0.5 * Math.sin((t / 1000) * st.s + st.p))
     ctx.beginPath()
     ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2)
     ctx.fillStyle = st.g ? 'rgba(' + GOLD + ',' + a + ')' : 'rgba(' + WHITE + ',' + a + ')'
