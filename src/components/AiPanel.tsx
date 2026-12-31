@@ -20,6 +20,7 @@ import { addMemory, getMemoryContext, type MemoryEntry } from '../services/memor
 import { isTauri } from '../services/http';
 import { probeGateway } from '../services/gateway';
 import KeyWizard from './KeyWizard';
+import QuickImport from './QuickImport';
 import type { BaziResult } from '../engines/bazi';
 import type { ZiweiResult } from '../engines/ziwei';
 import { buildLiuyaoSummary, type LiuyaoResult } from '../engines/liuyao';
@@ -56,6 +57,7 @@ const CONCERNS = ['事业', '情感', '财运', '健康', '学业', '人际', '�
 export default function AiPanel() {
   const [activeId, setActiveId] = useState<string | null>(() => getActiveProviderId());
   const [showWizard, setShowWizard] = useState(false);
+  const [showQuick, setShowQuick] = useState(false);
   const [bazi, setBazi] = useState<BaziResult | null>(() => getBaziCache());
   const [ziwei, setZiwei] = useState<ZiweiResult | null>(() => getZiweiCache());
   const [liuyao, setLiuyao] = useState<LiuyaoResult | null>(() => getLiuyaoCache());
@@ -177,6 +179,8 @@ export default function AiPanel() {
           </div>
           <div className="ai-status-actions">
             <button className="ai-btn" onClick={() => setShowWizard(true)}>配置服务商</button>
+            <button className="ai-btn ghost" onClick={() => setShowQuick(true)}>🚀 快捷导入</button>
+            {showQuick && <QuickImport onDone={refresh} />}
           </div>
         </div>
       ) : (

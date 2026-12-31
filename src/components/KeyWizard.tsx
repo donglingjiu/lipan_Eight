@@ -6,9 +6,9 @@ import { saveProvider, setActiveProviderId } from '../services/byok';
 // Key 引导流程：选服务商 → 填 Key/模型 → 探活 → 保存
 // 合规明示：本项目不内置任何 Key，配置只保存在用户本机
 export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; onCancel?: () => void }) {
-  const [pid, setPid] = useState<string>(PROVIDERS[0].id);
+  const [pid, setPid] = useState<string>('siliconflow');
   const [key, setKey] = useState('');
-  const [model, setModel] = useState<string>(PROVIDERS[0].defaultModel);
+  const [model, setModel] = useState<string>('Qwen/Qwen2.5-7B-Instruct');
   const [probing, setProbing] = useState(false);
   const [probe, setProbe] = useState<ProbeResult | null>(null);
 

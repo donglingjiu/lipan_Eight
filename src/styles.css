@@ -541,3 +541,6 @@ button:active, .btn:active { transform: scale(.97); }
 .liunian-ny { color: #888; font-size: 11px; }
 .liunian-hits { margin-left: 4px; }
 .liunian-hit { color: var(--accent, #b07d3a); font-size: 11px; margin-right: 2px; }
+
+/* ===== 27-F6：测试快捷导入 ===== */
+.quick-import { margin-top: 8px; padding: 8px; border: 1px dashed var(--line, #999); border-radius: 6px; display: flex; flex-direction: column; gap: 6px; }

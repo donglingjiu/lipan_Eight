@@ -64,7 +64,7 @@ export const PROVIDERS: Provider[] = [
     name: 'Ollama（本机）',
     baseUrl: 'http://localhost:11434/v1',
     defaultModel: 'qwen2.5:7b',
-    models: ['qwen2.5:7b', 'llama3.1:8b'],
+    models: ['qwen2.5:7b', 'qwen2.5:3b', 'llama3.1:8b'],
     keyHint: '本机运行无需 Key；先 ollama serve，并设置 OLLAMA_ORIGINS=* 允许页面跨域',
     needsKey: false,
     browserOk: true,
@@ -100,7 +100,7 @@ export async function testProvider(p: Provider, apiKey: string, model?: string):
       const short = (await res.text().catch(() => '')).slice(0, 160);
       if (res.status === 401 || res.status === 403) return { ok: false, message: 'Key 无效或未授权（401/403）' + (short ? '：' + short : '') };
       if (res.status === 404) return { ok: false, message: '地址或模型名不存在（404），请核对 baseUrl 与模型名' };
-      if (res.status === 429) return { ok: false, message: '请求过于频繁或额度不足（429）' };
+      if (res.status === 429) return { ok: false, message: '已达到速率/配额限制（429）——免费档配额可能耗尽：请更换档位/模型，或改用硅基流动免费档、Ollama 本机' };
       return { ok: false, message: 'HTTP ' + res.status + (short ? '：' + short : '') };
     }
     const data = await res.json().catch(() => null);
