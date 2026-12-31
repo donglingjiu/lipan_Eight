@@ -9,6 +9,9 @@ import { streamChat, buildLiunianPrompt, type ChatMessage } from '../services/ai
 import { getProvider } from '../services/providers';
 import { getProviderConfig, getActiveProviderId } from '../services/byok';
 import { getMemoryContext } from '../services/memory';
+import OpenCC from 'opencc-js';
+
+const toTrad = OpenCC.Converter({ from: 'cn', to: 'tw' });
 
 function profileToBazi(pr: Profile): BaziResult {
   const [y, m, d] = pr.date.split('-').map(Number);
@@ -31,6 +34,7 @@ export default function LiunianPanel() {
   const [streaming, setStreaming] = useState(false);
   const [err, setErr] = useState('');
   const abortRef = useRef<AbortController | null>(null);
+  const [tradOn, setTradOn] = useState(false);
 
   const hitsOf = (ln: LiunianItem, r: BaziResult) =>
     liunianHits(r.pillars, r.pillars[0]?.nayin || '', ln.ganZhi, ln.nayin);
@@ -161,8 +165,9 @@ export default function LiunianPanel() {
         <div className="card">
           <div className="card-title">AI 解读（典籍结构视角）</div>
           <button className="btn" onClick={runAi} disabled={streaming}>{streaming ? '解读中…' : '生成 AI 解读'}</button>
+        <button className="btn" onClick={() => setTradOn(!tradOn)}>{tradOn ? '简体显示' : '繁体显示'}</button>
           {streaming && <button className="btn" onClick={() => abortRef.current?.abort()}>停止</button>}
-          <pre className="ai-output">{output}</pre>
+          <pre className="ai-output">{tradOn ? toTrad(output) : output}</pre>
         </div>
       )}
     </div>
