@@ -57,7 +57,6 @@ const CONCERNS = ['事业', '情感', '财运', '健康', '学业', '人际', '�
 export default function AiPanel() {
   const [activeId, setActiveId] = useState<string | null>(() => getActiveProviderId());
   const [showWizard, setShowWizard] = useState(false);
-  const [showQuick, setShowQuick] = useState(false);
   const [bazi, setBazi] = useState<BaziResult | null>(() => getBaziCache());
   const [ziwei, setZiwei] = useState<ZiweiResult | null>(() => getZiweiCache());
   const [liuyao, setLiuyao] = useState<LiuyaoResult | null>(() => getLiuyaoCache());
@@ -167,6 +166,7 @@ export default function AiPanel() {
 
   return (
     <div className="ai-panel">
+      <QuickImport onDone={refresh} />
       {showWizard ? (
         <KeyWizard onDone={refresh} onCancel={() => setShowWizard(false)} />
       ) : !configured ? (
@@ -179,8 +179,6 @@ export default function AiPanel() {
           </div>
           <div className="ai-status-actions">
             <button className="ai-btn" onClick={() => setShowWizard(true)}>配置服务商</button>
-            <button className="ai-btn ghost" onClick={() => setShowQuick(true)}>🚀 快捷导入</button>
-            {showQuick && <QuickImport onDone={refresh} />}
           </div>
         </div>
       ) : (

@@ -62,7 +62,12 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
       </div>
       <div className="kw-field">
         <div className="kw-label">模型名（可自由填写）</div>
-        <input className="kw-input" value={model} onChange={(e) => setModel(e.target.value)} />
+        <input className="kw-input" value={model} list="model-options" onChange={(e) => setModel(e.target.value)} />
+        <datalist id="model-options">
+          {(PROVIDERS.find((p) => p.id === pid)?.models || []).map((m) => (
+            <option key={m} value={m} />
+          ))}
+        </datalist>
       </div>
       <div className="ai-status-actions">
         <button className="ai-btn ghost" onClick={doProbe} disabled={probing}>{probing ? '探活中…' : '连通探活'}</button>
