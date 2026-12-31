@@ -64,7 +64,7 @@ export default function HePanPanel() {
   const sel = (v: string, set: (s: string) => void, label: string) => (
     <div>
       <div className="kw-label">{label}</div>
-      <select value={v} onChange={(e) => set(e.target.value)}>
+      <select name={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)}>
         <option value="">— 选择档案 —</option>
         {profiles.map((p) => (
           <option key={p.id} value={p.id}>{p.name}（{p.date} {p.hour}时）</option>

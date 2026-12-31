@@ -77,7 +77,7 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
       <div className="kw-field">
         <div className="kw-label">API Key</div>
         {provider.needsKey ? (
-          <input className="kw-input" type="password" name="kw-key" aria-label="API Key" value={key} placeholder="粘贴你的 Key（仅存本机）" onChange={(e) => setKey(e.target.value)} />
+          <input className="kw-input" type="password" name="kw-key" aria-label="API Key" autoComplete="off" value={key} placeholder="粘贴你的 Key（仅存本机）" onChange={(e) => setKey(e.target.value)} />
         ) : (
           <div className="kw-nok">本机运行，无需 Key</div>
         )}
@@ -90,7 +90,7 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
             <input
               className="model-dd-filter"
               placeholder="🔍 输入关键词过滤模型列表…"
-              value={ddFilter}
+              name="kw-filter" aria-label="模型过滤" value={ddFilter}
               onChange={(e) => setDdFilter(e.target.value)}
             />
             <div className="model-dd-list">

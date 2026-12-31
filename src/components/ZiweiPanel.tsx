@@ -108,7 +108,7 @@ export default function ZiweiPanel() {
       <h2>紫微命盘（星曜结构）</h2>
       <p className="hint">地支方位固定、宫名随命宫而动；悬停任一宫位可联动高亮其对宫。支持公历/农历与多档案。</p>
       <div className="profile-bar">
-        <select value="" onChange={(e) => pick(e.target.value)}>
+        <select name="zw-profile" aria-label="选择已存档案" value="" onChange={(e) => pick(e.target.value)}>
           <option value="">— 选择已存档案 —</option>
           {profiles.map((p) => <option key={p.id} value={p.id}>{p.name || p.date + ' · ' + p.gender}</option>)}
         </select>
