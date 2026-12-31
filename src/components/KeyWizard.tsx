@@ -15,12 +15,17 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
   const [fmsg, setFmsg] = useState('');
   const [ddOpen, setDdOpen] = useState(false);
   const [ddFilter, setDdFilter] = useState('');
+    const FREE_MODELS: Record<string, string[]> = {
+    siliconflow: ['Qwen/Qwen2.5-7B-Instruct'],
+    zhipu: ['glm-4-flash', 'glm-4.7-flash', 'glm-5.3-flash'],
+  };
+  const isFree = (m: string) => (FREE_MODELS[pid] || []).includes(m) || /-flash$/i.test(m);
   const doFetchModels = async () => {
     setFmsg('拉取中…');
     try {
       const ids = await fetchModels(pid, key.trim());
       setFetched(ids);
-      setFmsg('✅ 已拉取 ' + ids.length + ' 个模型——下拉直接选，仍可自由输入');
+      setFmsg('✅ 已拉取 ' + ids.length + ' 个——已滤除非对话类，免费项标绿排前，仍可自由输入');
     } catch (e) {
       setFetched(null);
       setFmsg('⚠ 拉取失败：' + (e instanceof Error ? e.message : '网络异常') + '——已回退内置清单，模型名仍可自由输入');
@@ -90,11 +95,14 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
             />
             <div className="model-dd-list">
               {((fetched ?? PROVIDERS.find((p) => p.id === pid)?.models) || [])
+                .filter((m) => !/(bge|reranker|embedding|audio|voice|speech|tts|whisper|asr)/i.test(m))
                 .filter((m) => m.toLowerCase().includes(ddFilter.toLowerCase()))
+                .sort((a, b) => Number(isFree(b)) - Number(isFree(a)))
                 .slice(0, 300)
                 .map((m) => (
                   <div key={m} className="model-dd-item" onMouseDown={() => { setModel(m); setDdOpen(false); setDdFilter(''); }}>
                     {m}
+                    {isFree(m) && <span className="free-tag">免费</span>}
                   </div>
                 ))}
             </div>
