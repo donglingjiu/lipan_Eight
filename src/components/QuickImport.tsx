@@ -33,8 +33,8 @@ export default function QuickImport({ onDone }: { onDone?: () => void }) {
   return (
     <div className="quick-import">
       <div className="kw-label">🚀 测试快捷导入——Key 只写本机存储，绝不进代码仓库</div>
-      <input value={sfKey} onChange={(e) => setSfKey(e.target.value)} placeholder="硅基流动 Key（pk- 开头，必填其一）" />
-      <input value={zpKey} onChange={(e) => setZpKey(e.target.value)} placeholder="智谱 Key（可选，备用通道）" />
+      <input name="qi-sfkey" aria-label="硅基流动 Key" value={sfKey} onChange={(e) => setSfKey(e.target.value)} placeholder="硅基流动 Key（pk- 开头，必填其一）" />
+      <input name="qi-zpkey" aria-label="智谱 Key" value={zpKey} onChange={(e) => setZpKey(e.target.value)} placeholder="智谱 Key（可选，备用通道）" />
       <div className="quick-import-actions">
         <button className="ai-btn" onClick={imp} disabled={!sfKey.trim() && !zpKey.trim()}>一键导入并启用</button>
         <button className="ai-btn ghost" onClick={() => setOpen(false)}>收起</button>

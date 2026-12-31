@@ -77,14 +77,14 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
       <div className="kw-field">
         <div className="kw-label">API Key</div>
         {provider.needsKey ? (
-          <input className="kw-input" type="password" value={key} placeholder="粘贴你的 Key（仅存本机）" onChange={(e) => setKey(e.target.value)} />
+          <input className="kw-input" type="password" name="kw-key" aria-label="API Key" value={key} placeholder="粘贴你的 Key（仅存本机）" onChange={(e) => setKey(e.target.value)} />
         ) : (
           <div className="kw-nok">本机运行，无需 Key</div>
         )}
       </div>
       <div className="kw-field">
         <div className="kw-label">模型名（可自由填写）</div>
-        <input className="kw-input" value={model} onFocus={() => { setDdOpen(true); setDdFilter(''); }} onChange={(e) => setModel(e.target.value)} />
+        <input className="kw-input" name="kw-model" aria-label="模型选择" value={model} onFocus={() => { setDdOpen(true); setDdFilter(''); }} onChange={(e) => setModel(e.target.value)} />
         {ddOpen && (
           <div className="model-dd">
             <input

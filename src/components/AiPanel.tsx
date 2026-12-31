@@ -214,10 +214,10 @@ export default function AiPanel() {
           <div className="ai-concern">
             <div className="kw-label">占事背景（可选）——告诉 AI 你想问什么</div>
             <div className="ai-concern-row">
-              <select value={concernCat} onChange={(e) => setConcernCat(e.target.value)}>
+              <select name="ai-cat" aria-label="当前关注类别" value={concernCat} onChange={(e) => setConcernCat(e.target.value)}>
                 {CONCERNS.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <textarea value={concernNote} placeholder="例如：今年想换工作，纠结要不要接受外地的 offer……（不填则只做结构解读）" onChange={(e) => setConcernNote(e.target.value)} />
+              <textarea name="ai-note" aria-label="补充说明" value={concernNote} placeholder="例如：今年想换工作，纠结要不要接受外地的 offer……（不填则只做结构解读）" onChange={(e) => setConcernNote(e.target.value)} />
             </div>
             <div className="kw-hint">补充后，解读会围绕该事项的典籍视角展开（仍只描述结构、不做预判）；你的关注点会被本地记忆记下，解读会越来越懂你。</div>
           </div>
@@ -269,7 +269,7 @@ export default function AiPanel() {
         </div>
         <div className="ai-dream">
             <div className="kw-label">解梦（描述你的梦，越具体越好）</div>
-            <textarea className="kw-input" value={dream} placeholder="例如：梦见在老家的院子里，一口井里捞出了很多鱼……" onChange={(e) => setDream(e.target.value)} />
+            <textarea className="kw-input" name="ai-dream" aria-label="梦境描述" value={dream} placeholder="例如：梦见在老家的院子里，一口井里捞出了很多鱼……" onChange={(e) => setDream(e.target.value)} />
             <div className="ai-status-actions">
               <button className="ai-btn" onClick={() => dream.trim() && run('dream', buildDreamPrompt(dream, getMemoryContext()))} disabled={!dream.trim()}>开始解梦</button>
             </div>
