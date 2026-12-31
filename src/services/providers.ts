@@ -45,7 +45,7 @@ export const PROVIDERS: Provider[] = [
     baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
     defaultModel: 'glm-4-flash',
     models: ['glm-4-flash', 'glm-4-plus'],
-    keyHint: 'open.bigmodel.cn → API Keys（glm-4-flash 免费档）；网页直连受限时页面点「一键启动网关」即可原生流式',
+    keyHint: 'open.bigmodel.cn → API Keys（glm-4-flash / 4.7-flash / 5.3-flash 免费档）；网页直连受限时页面点「一键启动网关」即可原生流式',
     needsKey: true,
     browserOk: false,
   },

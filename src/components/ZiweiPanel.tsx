@@ -73,6 +73,9 @@ export default function ZiweiPanel() {
   const [cal, setCal] = useState<'solar' | 'lunar'>('solar');
   const [date, setDate] = useState('1990-01-01');
   const [hour, setHour] = useState(12);
+  const [minute, setMinute] = useState(0);
+  const [longitude, setLongitude] = useState<number | undefined>(undefined);
+  const [place, setPlace] = useState('');
   const [activeId, setActiveId] = useState('');
   const [result, setResult] = useState<ZiweiResult | null>(null);
   const [error, setError] = useState('');
@@ -86,18 +89,18 @@ export default function ZiweiPanel() {
   };
   const handleSave = () => {
     if (!date) return;
-    const p: Profile = { id: activeId || crypto.randomUUID(), name: name.trim() || '', gender, cal, date, hour };
+    const p: Profile = { id: activeId || crypto.randomUUID(), name: name.trim() || '', gender, cal, date, hour, minute, longitude, place };
     setProfiles(saveProfile(p)); setActiveId(p.id);
   };
   const handleDelete = () => { if (!activeId) return; setProfiles(deleteProfile(activeId)); setActiveId(''); };
   const pick = (id: string) => {
     const p = profiles.find((x) => x.id === id);
     if (!p) return;
-    setActiveId(id); setName(p.name || ''); setGender(p.gender); setCal(p.cal); setDate(p.date); setHour(p.hour);
+    setActiveId(id); setName(p.name || ''); setGender(p.gender); setCal(p.cal); setDate(p.date); setHour(p.hour); setMinute(p.minute ?? 0); setLongitude(p.longitude); setPlace(p.place ?? '');
   };
   const onProfile = (n: Partial<Profile>) => {
     setName(n.name ?? ''); setGender(n.gender ?? '男'); setCal(n.cal ?? 'solar');
-    setDate(n.date ?? date); setHour(n.hour ?? hour); setActiveId('');
+    setDate(n.date ?? date); setHour(n.hour ?? hour); setMinute(n.minute ?? 0); setLongitude(n.longitude); setPlace(n.place ?? ''); setActiveId('');
   };
   const shichenLabel = (idx: number) => { const hit = SHICHEN.find((x) => x[0] === idx); return hit ? hit[1] : ''; };
   return (
@@ -112,7 +115,7 @@ export default function ZiweiPanel() {
         <button className="btn" onClick={handleSave}>{activeId ? '更新档案' : '存为档案'}</button>
         {activeId && <button className="btn" onClick={handleDelete}>删除档案</button>}
       </div>
-      <ProfileInput value={{ name, gender, cal, date, hour }} onChange={onProfile} />
+      <ProfileInput value={{ name, gender, cal, date, hour, minute, longitude, place }} onChange={onProfile} />
       <div className="form-row">
         <button onClick={handleCalc}>生成命盘（{shichenLabel(timeIndex)}）</button>
       </div>

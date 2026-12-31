@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { PROVIDERS, getProvider, testProvider, type ProbeResult } from '../services/providers';
+import { fetchModels } from '../services/http';
 import { isTauri } from '../services/http';
 import { saveProvider, setActiveProviderId } from '../services/byok';
 
@@ -9,6 +10,19 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
   const [pid, setPid] = useState<string>('siliconflow');
   const [key, setKey] = useState('');
   const [model, setModel] = useState<string>('Qwen/Qwen2.5-7B-Instruct');
+  const [fetched, setFetched] = useState<string[] | null>(null);
+  const [fmsg, setFmsg] = useState('');
+  const doFetchModels = async () => {
+    setFmsg('拉取中…');
+    try {
+      const ids = await fetchModels(pid, key.trim());
+      setFetched(ids);
+      setFmsg('✅ 已拉取 ' + ids.length + ' 个模型——下拉直接选，仍可自由输入');
+    } catch (e) {
+      setFetched(null);
+      setFmsg('⚠ 拉取失败：' + (e instanceof Error ? e.message : '网络异常') + '——已回退内置清单，模型名仍可自由输入');
+    }
+  };
   const [probing, setProbing] = useState(false);
   const [probe, setProbe] = useState<ProbeResult | null>(null);
 
@@ -64,10 +78,12 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
         <div className="kw-label">模型名（可自由填写）</div>
         <input className="kw-input" value={model} list="model-options" onChange={(e) => setModel(e.target.value)} />
         <datalist id="model-options">
-          {(PROVIDERS.find((p) => p.id === pid)?.models || []).map((m) => (
+          {((fetched ?? PROVIDERS.find((p) => p.id === pid)?.models) || []).map((m) => (
             <option key={m} value={m} />
           ))}
         </datalist>
+        <button className="ai-btn ghost" onClick={doFetchModels}>🔄 拉取真实模型列表</button>
+        {fmsg && <div className="kw-hint">{fmsg}</div>}
       </div>
       <div className="ai-status-actions">
         <button className="ai-btn ghost" onClick={doProbe} disabled={probing}>{probing ? '探活中…' : '连通探活'}</button>

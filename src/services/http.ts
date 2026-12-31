@@ -24,3 +24,19 @@ async function webFetch(input: RequestInfo | URL, init?: RequestInit): Promise<R
 export const doFetch: typeof fetch = isTauri
   ? (tauriFetch as unknown as typeof fetch)
   : (webFetch as unknown as typeof fetch);
+
+import { getProvider } from './providers';
+
+// ===== 27-F8：拉取服务商真实模型列表（OpenAI 兼容 GET /v1/models；Ollama 兼容层同端点） =====
+export async function fetchModels(pid: string, key: string): Promise<string[]> {
+  const p = getProvider(pid);
+  if (!p) throw new Error('未知服务商');
+  const url = p.baseUrl.replace(/\/+$/, '') + '/models';
+  const headers: Record<string, string> = key ? { Authorization: 'Bearer ' + key } : {};
+  const r = await webFetch(url, { headers });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j: { data?: Array<{ id?: string }> } = await r.json();
+  const ids = (j.data || []).map((m) => m.id || '').filter(Boolean);
+  if (!ids.length) throw new Error('响应中无模型列表');
+  return ids.sort();
+}
