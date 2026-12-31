@@ -3,6 +3,7 @@ import { PROVIDERS, getProvider, testProvider, type ProbeResult } from '../servi
 import { fetchModels } from '../services/http';
 import { isTauri } from '../services/http';
 import { saveProvider, setActiveProviderId } from '../services/byok';
+import { getProviderConfig } from '../services/byok';
 
 // Key 引导流程：选服务商 → 填 Key/模型 → 探活 → 保存
 // 合规明示：本项目不内置任何 Key，配置只保存在用户本机
@@ -12,6 +13,8 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
   const [model, setModel] = useState<string>('Qwen/Qwen2.5-7B-Instruct');
   const [fetched, setFetched] = useState<string[] | null>(null);
   const [fmsg, setFmsg] = useState('');
+  const [ddOpen, setDdOpen] = useState(false);
+  const [ddFilter, setDdFilter] = useState('');
   const doFetchModels = async () => {
     setFmsg('拉取中…');
     try {
@@ -29,7 +32,7 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
   const provider = getProvider(pid)!;
 
   useEffect(() => {
-    setKey('');
+    setKey(getProviderConfig(pid)?.key ?? '');
     setModel(getProvider(pid)!.defaultModel);
     setProbe(null);
   }, [pid]);
@@ -76,12 +79,30 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
       </div>
       <div className="kw-field">
         <div className="kw-label">模型名（可自由填写）</div>
-        <input className="kw-input" value={model} list="model-options" onChange={(e) => setModel(e.target.value)} />
-        <datalist id="model-options">
-          {((fetched ?? PROVIDERS.find((p) => p.id === pid)?.models) || []).map((m) => (
-            <option key={m} value={m} />
-          ))}
-        </datalist>
+        <input className="kw-input" value={model} onFocus={() => { setDdOpen(true); setDdFilter(''); }} onChange={(e) => setModel(e.target.value)} />
+        {ddOpen && (
+          <div className="model-dd">
+            <input
+              className="model-dd-filter"
+              placeholder="🔍 输入关键词过滤模型列表…"
+              value={ddFilter}
+              onChange={(e) => setDdFilter(e.target.value)}
+            />
+            <div className="model-dd-list">
+              {((fetched ?? PROVIDERS.find((p) => p.id === pid)?.models) || [])
+                .filter((m) => m.toLowerCase().includes(ddFilter.toLowerCase()))
+                .slice(0, 300)
+                .map((m) => (
+                  <div key={m} className="model-dd-item" onMouseDown={() => { setModel(m); setDdOpen(false); setDdFilter(''); }}>
+                    {m}
+                  </div>
+                ))}
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <button className="ai-btn ghost" onClick={() => setDdOpen(false)}>✕ 收起</button>
+            </div>
+          </div>
+        )}
         <button className="ai-btn ghost" onClick={doFetchModels}>🔄 拉取真实模型列表</button>
         {fmsg && <div className="kw-hint">{fmsg}</div>}
       </div>
@@ -94,3 +115,4 @@ export default function KeyWizard({ onDone, onCancel }: { onDone: () => void; on
     </div>
   );
 }
+

@@ -548,3 +548,10 @@ button:active, .btn:active { transform: scale(.97); }
 /* ===== 27-F6c：快捷导入折叠卡 ===== */
 .quick-import-toggle { width: 100%; border-style: dashed; margin-bottom: 10px; }
 .quick-import-actions { display: flex; gap: 8px; }
+
+/* ===== 27-F9：自制模型下拉 ===== */
+.model-dd { margin-top: 4px; border: 1px solid var(--line, #999); border-radius: 6px; background: var(--panel, #14161c); max-height: 280px; display: flex; flex-direction: column; z-index: 30; }
+.model-dd-filter { margin: 6px; padding: 6px 8px; background: transparent; color: inherit; border: 1px solid var(--line, #666); border-radius: 4px; }
+.model-dd-list { overflow-y: auto; }
+.model-dd-item { padding: 6px 10px; cursor: pointer; font-size: 12px; }
+.model-dd-item:hover { background: rgba(255,255,255,.08); }
